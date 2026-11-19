@@ -20,11 +20,12 @@ function boundaryAfter(s: string, len: number): boolean {
   return next === "" || !WORDCH.test(next);
 }
 
-/** Wortanfänge in `before`, an denen ein Ende (tail) beginnen darf. */
+/** Wortanfänge in `before`, an denen ein Ende (tail) beginnen darf. Ein Ende, das mit Leerraum beginnt, kann nie ein Anfang der Antwort sein (sie ist
+ *  `trimStart`-geschnitten), und ein Lauf von Leerraum ließ `slice(i).trimEnd()` je Stelle den ganzen Lauf prüfen (quadratisch); der Fuzz fand es. */
 function tailStarts(before: string): number[] {
   const out: number[] = [];
   for (let i = 0; i < before.length; i++) {
-    if (before.charAt(i) === " " || (i > 0 && !/\s/.test(before.charAt(i - 1)))) continue;
+    if (/\s/.test(before.charAt(i)) || (i > 0 && !/\s/.test(before.charAt(i - 1)))) continue;
     out.push(i);
   }
   return out;
@@ -52,7 +53,8 @@ function removeSuffixOverlap(completion: string, after: string): string {
   const a = after.trimStart();
   if (a === "") return completion;
   for (let i = 0; i < completion.length; i++) {
-    if (i > 0 && !/\s/.test(completion.charAt(i - 1))) continue;
+    // Mitten im Leerraum-Lauf trimmt `trim()` zum selben Ende wie am Laufende und schneidet an derselben Stelle ab: nur das Laufende prüfen (sonst quadratisch).
+    if ((i > 0 && !/\s/.test(completion.charAt(i - 1))) || /\s/.test(completion.charAt(i))) continue;
     const tail = completion.slice(i).trim();
     if (tail.length > 0 && a.startsWith(tail) && boundaryAfter(a, tail.length)) return completion.slice(0, i).trimEnd();
   }
