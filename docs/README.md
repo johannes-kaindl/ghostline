@@ -14,6 +14,8 @@
 
 ## Reference
 
+- [Latency of the models measured](reference/latency.md): time to the first word per model and path, and which models do not fit.
+
 Settings, with the groups as they appear in Settings → Ghostline and their defaults:
 
 | Group | Setting | Default | Range or values |
