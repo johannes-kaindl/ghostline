@@ -1,5 +1,6 @@
-// vendored from code-kit@0.82.0, src/ts/pure/redact.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from code-kit@0.97.0, src/ts/pure/redact.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // uebernommen aus ghostline/src/core/context.ts (redactText) und settings-assistant/src/core/secrets.ts (redactFields), 2026-10-09; vault-crews/src/core/redact.ts und llm-lab/src/core/redact_secrets.ts + redact_pii.ts (redactKeys, redactKeysInValue, createPiiRedactor), 2026-10-10
+import { escapeRegExp } from "./regexp-escape";
 /** Redaction of secrets, in two entry points (plus a reversible session for text): over free
  *  text and over parsed JSON.
  *
@@ -7,7 +8,8 @@
  *    addresses) in a string and counts the places it replaced, so a preview can say "N places
  *    redacted". Origin: ghostline's `redact`.
  *  - `redactFields` walks a JSON value and replaces every value under a secret-looking NAME with
- *    {@link REDACTED}, reporting the dotted paths. Origin: settings-assistant's `redact`.
+ *    {@link REDACTED}, reporting the dotted paths. Origin: settings-assistant's `redact`. With `{ text: SECRET_REDACT_RULES }` it also reads every
+ *    string leaf with the text rules (a key in a field with an innocent name); origin of that walk: settings-assistant `src/core/redact-values.ts`.
  *  - `createRedactionSession` is the reversible variant of `redactText`: numbered placeholders go
  *    out, the originals are put back into the model's answer (see {@link RedactionSession}).
  *
@@ -252,8 +254,6 @@ export interface RedactKeysOptions {
   mask?: string;
 }
 
-const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 /** The strings to look for, longest first. Two per key: the raw form (for unserialised text) AND the form
  *  JSON.stringify writes (a key with `"`, `\` or a line break stands there escaped, and the raw search would never
  *  find it — the JSON stays valid and the key goes to disk). Neither replaces the other: JSON.stringify does not
@@ -324,7 +324,10 @@ export type PiiLabel = "EMAIL" | "IBAN" | "PHONE" | "URLCRED" | "CUSTOM";
 // capital or a digit in front stays unread: the sixteen to thirty characters are then the tail of a longer capital/digit token (an ID, a serial number,
 // a base32 or hex string, `ORDER2024DE89…`, `X1DE89…`); reading the tail would blank the middle of a token that is not an IBAN. The closing `\b` stays.
 // No lookbehind (iOS Safari before 16.4). Linear: every attempt reads a lead character, two capitals, two digits and at most ~40 more characters.
-const PII_PATTERNS: readonly (readonly [Exclude<PiiLabel, "CUSTOM">, RegExp])[] = [
+/** The four patterns of {@link createPiiRedactor}, shared (additive export, Welle 36, kp2d) with `pii-detect`, which reads the same shapes and adds the checks (IBAN check
+ *  digits, phone normalisation). The regular expressions are GLOBAL and so carry `lastIndex`: copy one (`new RegExp(re.source, re.flags)`) before you run it. EMAIL and IBAN
+ *  have a lead group (the character in front, group 1) and the hit as group 2. */
+export const PII_PATTERNS: readonly (readonly [Exclude<PiiLabel, "CUSTOM">, RegExp])[] = [
   ["EMAIL", /(^|[^A-Za-z0-9._%+-])([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g],
   ["IBAN", /(^|[^A-Z0-9])([A-Z]{2}\d{2}(?:[ ]?[A-Za-z0-9]{4}){2,7}(?:[ ]?[A-Za-z0-9]{1,4})?\b)/g],
   ["PHONE", /(?:\+\d{1,3}[ /-]?)?(?:\(?\d{2,5}\)?[ /-]?)\d{3,}(?:[ -]?\d{2,})+/g],
@@ -436,11 +439,31 @@ export function isSecretPath(root: Json | null, path: readonly string[]): boolea
   return false;
 }
 
+/** Options of {@link redactFields}. */
+export interface RedactFieldsOptions {
+  /** Text rules applied to EVERY string leaf that the name rule did not already blank (a key in a field with an innocent name: a description,
+   *  a note, a template; `key_sk-proj-…`, `my_AKIA…`, `x_Bearer …`). Pass {@link SECRET_REDACT_RULES} for the secret patterns of the kit; absent = names only
+   *  (the old behaviour). The rules are the caller's: a `user-regex` rule over foreign text is the caller's cost to bound, each leaf is scanned once. */
+  text?: RedactRules;
+}
+
 /** Copy of `value` with every secret value replaced by {@link REDACTED}; `redacted` lists the
- *  dotted paths replaced. The input is not mutated. */
-export function redactFields(value: Json): { value: Json; redacted: string[] } {
+ *  dotted paths replaced. The input is not mutated.
+ *
+ *  With `opts.text` the string leaves are scanned as well (Welle 40, order of settings-assistant `redact-values.ts`, which carried this walk locally):
+ *  a leaf with at least one hit is rewritten by {@link redactText} and its path is reported. `redacted` lists the NAME hits first, then the TEXT hits,
+ *  each in walk order. A path appears once: a leaf blanked by name is {@link REDACTED}, no text rule reads it again. A top-level string reports the path `""`. */
+export function redactFields(value: Json, opts: RedactFieldsOptions = {}): { value: Json; redacted: string[] } {
   const redacted: string[] = [];
+  const textHits: string[] = [];
+  const rules = opts.text;
   const walk = (v: Json, path: string[]): Json => {
+    if (typeof v === "string") {
+      if (!rules) return v;
+      const r = redactText(v, rules);
+      if (r.count > 0) textHits.push(path.join("."));
+      return r.text;
+    }
     if (Array.isArray(v)) return v.map((x, i) => walk(x, [...path, String(i)]));
     if (!isJsonObject(v)) return v;
     const out: { [k: string]: Json } = {};
@@ -451,5 +474,6 @@ export function redactFields(value: Json): { value: Json; redacted: string[] } {
     }
     return out;
   };
-  return { value: walk(value, []), redacted };
+  const result = walk(value, []);
+  return { value: result, redacted: [...redacted, ...textHits] };
 }

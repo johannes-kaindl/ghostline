@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.102.0"
+      "ref": "0.116.0"
     },
     "code-kit": {
-      "ref": "0.82.0"
+      "ref": "0.97.0"
     }
   },
   "targets": [
@@ -16,6 +16,7 @@
         "sse",
         "endpoint",
         "endpoint_config",
+        "is-record",
         "error_body",
         "i18n",
         "settings",
@@ -29,6 +30,7 @@
         "model-list-cache",
         "backend-probe",
         "capabilities",
+        "regexp-escape",
         "redact",
         "secrets",
         "embeddings-client",
@@ -97,6 +99,7 @@
         "endpoint-plumbing",
         "embedding-connection",
         "endpoint-status-text",
+        "plugin-settings",
         "plugin-api",
         "anthropic-transport",
         "status-bar-item",
