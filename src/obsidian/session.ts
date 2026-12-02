@@ -3,6 +3,7 @@ import type { ClockPort } from "../vendor/kit-obsidian/clock";
 import type { EndpointConfig } from "../vendor/kit/endpoint_config";
 import type { BackendId, FamilyId, ResponseFacts } from "../vendor/kit/sampling-profiles";
 import { t } from "../vendor/kit/i18n";
+import { errorMessage } from "../vendor/kit/error-message";
 import { blockKindAt } from "../core/context-type";
 import { buildContext } from "../core/context";
 import { choosePath } from "../core/path-choice";
@@ -228,7 +229,7 @@ export class GhostSession implements PluginValue {
       this.paint(requestId);
     } catch (e) {
       if (stale() || (ac?.signal.aborted === true && !timedOut)) return;
-      this.fail(requestId, { error: timedOut ? t("status.timeout") : t("status.unreachable", e instanceof Error ? e.message : String(e)) });
+      this.fail(requestId, { error: timedOut ? t("status.timeout") : t("status.unreachable", errorMessage(e)) });
     } finally {
       if (ac !== null && this.abort === ac) { this.abort = null; this.clearDeadline(); }
     }

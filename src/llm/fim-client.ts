@@ -4,6 +4,7 @@
  *  (obsidian-kit `obsidian/chat-client`), `ClockPort` (`obsidian/clock`), `authHeaders`
  *  (code-kit `pure/endpoint_config`), `normalizeEndpoint` (code-kit `pure/endpoint`).
  *  Eigen: Body-Form, `choices[0].text` (`../core/completion-sse`), Fehlerabbildung. */
+import { errorMessage } from "../vendor/kit/error-message";
 import type { ChatTiming, SseTransport } from "../vendor/kit-obsidian/chat-client";
 import type { ClockPort } from "../vendor/kit-obsidian/clock";
 import { authHeaders, type EndpointConfig } from "../vendor/kit/endpoint_config";
@@ -97,10 +98,10 @@ export function createFimClient(opts: { transport: SseTransport; fallbackTranspo
             return { ok: true, text: done.text, ...(done.finishReason ? { finishReason: done.finishReason } : {}), timing: timing() };
           } catch (e2) {
             const n2 = e2 instanceof Error ? e2.name : "";
-            return { ok: false, kind: n2 === "AbortError" ? "aborted" : "network", detail: e2 instanceof Error ? e2.message : String(e2), partial: "", timing: timing() };
+            return { ok: false, kind: n2 === "AbortError" ? "aborted" : "network", detail: errorMessage(e2), partial: "", timing: timing() };
           }
         }
-        return { ok: false, kind: "network", detail: e instanceof Error ? e.message : String(e), partial: full, timing: timing() };
+        return { ok: false, kind: "network", detail: errorMessage(e), partial: full, timing: timing() };
       }
     },
   };
