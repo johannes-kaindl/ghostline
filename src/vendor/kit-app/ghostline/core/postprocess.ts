@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.116.0, src/apps/ghostline/core/postprocess.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.117.0, src/apps/ghostline/core/postprocess.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { CURSOR_MARK } from "./prompt";
 
 const QUOTES: [string, string][] = [["\"", "\""], ["'", "'"], ["„", "“"], ["“", "”"], ["»", "«"], ["«", "»"]];

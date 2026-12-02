@@ -1,7 +1,7 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.116.0"
+      "ref": "0.117.0"
     },
     "code-kit": {
       "ref": "0.97.0"
@@ -161,7 +161,6 @@
           "../../kit-obsidian/"
         ]
       ],
-      "ref": "6d0844c",
       "vendorJson": "src/vendor/kit-app"
     },
     {
@@ -182,7 +181,6 @@
           "../../../kit-obsidian/"
         ]
       ],
-      "ref": "6d0844c",
       "vendorJson": false
     },
     {
@@ -203,7 +201,6 @@
           "../../../kit-obsidian/"
         ]
       ],
-      "ref": "6d0844c",
       "vendorJson": false
     }
   ]

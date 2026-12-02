@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.116.0, src/apps/ghostline/obsidian/fim-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.117.0, src/apps/ghostline/obsidian/fim-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** FIM-Anfrage gegen `/v1/completions` mit Roh-Prompt — eigener schmaler Client der App
  *  (Entscheidung Master 2026-10-03, n=1; Kit-Kandidat ab dem zweiten Konsumenten).
  *  Aus dem Kit genutzt (nicht kopiert): `SseTransport` und `ChatTiming`

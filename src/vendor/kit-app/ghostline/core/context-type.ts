@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.116.0, src/apps/ghostline/core/context-type.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.117.0, src/apps/ghostline/core/context-type.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { frontmatterCloseLine } from "./frontmatter";
 
 export type BlockKind = "text" | "frontmatter" | "code" | "math" | "table" | "inline-code";

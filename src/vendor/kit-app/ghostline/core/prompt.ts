@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.116.0, src/apps/ghostline/core/prompt.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.117.0, src/apps/ghostline/core/prompt.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { CompletionContext } from "./context";
 import type { FimTemplate } from "./fim-templates";
 
