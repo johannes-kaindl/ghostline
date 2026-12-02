@@ -1,4 +1,5 @@
 import type { EndpointChoice } from "../vendor/kit/endpoint-source";
+import { isRecord } from "../vendor/kit/is-record";
 import { sanitizeRequestSettings, type RequestSettings } from "../vendor/kit/sampling-profiles";
 
 export type TabAction = "accept-all" | "accept-word" | "none";
@@ -35,7 +36,6 @@ export const DEFAULT_SETTINGS: GhostlineSettings = {
   showStatusBar: true,
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const clamp = (v: unknown, min: number, max: number, dflt: number): number =>
   typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : dflt;
 const oneOf = <T extends string>(v: unknown, allowed: readonly T[], dflt: T): T =>
@@ -44,8 +44,8 @@ const oneOf = <T extends string>(v: unknown, allowed: readonly T[], dflt: T): T 
 /** Einzige Stelle, an der gespeicherte Daten zu Settings werden: unbekannte Felder fallen weg
  *  (so kommt nie eine URL oder ein Schlüssel zurück in `data.json`), Zahlen werden geklemmt. */
 export function normalizeSettings(raw: unknown): GhostlineSettings {
-  const r = isObj(raw) ? raw : {};
-  const choiceRaw = isObj(r.choice) ? r.choice : {};
+  const r = isRecord(raw) ? raw : {};
+  const choiceRaw = isRecord(r.choice) ? r.choice : {};
   const choice: EndpointChoice = {};
   if (typeof choiceRaw.endpointId === "string" && choiceRaw.endpointId) choice.endpointId = choiceRaw.endpointId;
   if (typeof choiceRaw.model === "string" && choiceRaw.model) choice.model = choiceRaw.model;
