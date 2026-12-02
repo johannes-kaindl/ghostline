@@ -38,7 +38,9 @@
         "markdown-table",
         "anthropic-wire",
         "error-message",
-        "debounce"
+        "debounce",
+        "settings_schema",
+        "num"
       ]
     },
     {

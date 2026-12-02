@@ -10,6 +10,17 @@ describe("normalizeSettings", () => {
     expect(s.delayMs).toBe(150);
     expect(s.contextChars).toBe(4000);
   });
+  it("klemmt auch eine als Text geschriebene Zahl (handeditierte data.json); Unlesbares fällt auf den Standard", () => {
+    const s = normalizeSettings({ delayMs: "500", contextChars: "99999" });
+    expect(s.delayMs).toBe(500);
+    expect(s.contextChars).toBe(4000);
+    expect(normalizeSettings({ delayMs: "bald" }).delayMs).toBe(DEFAULT_SETTINGS.delayMs);
+  });
+  it("teilt keinen Container mit den Defaults", () => {
+    const s = normalizeSettings(undefined);
+    expect(s.choice).not.toBe(DEFAULT_SETTINGS.choice);
+    expect(s.request.overrides).not.toBe(DEFAULT_SETTINGS.request.overrides);
+  });
   it("verwirft unbekannte Tab- und Pfadwerte", () => {
     const s = normalizeSettings({ tabAction: "explode", requestPath: "magic" });
     expect(s.tabAction).toBe("accept-all");

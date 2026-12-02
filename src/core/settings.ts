@@ -1,5 +1,6 @@
 import type { EndpointChoice } from "../vendor/kit/endpoint-source";
 import { isRecord } from "../vendor/kit/is-record";
+import { clampIntField, oneOf, validateSettings } from "../vendor/kit/settings_schema";
 import { sanitizeRequestSettings, type RequestSettings } from "../vendor/kit/sampling-profiles";
 
 export type TabAction = "accept-all" | "accept-word" | "none";
@@ -36,28 +37,23 @@ export const DEFAULT_SETTINGS: GhostlineSettings = {
   showStatusBar: true,
 };
 
-const clamp = (v: unknown, min: number, max: number, dflt: number): number =>
-  typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : dflt;
-const oneOf = <T extends string>(v: unknown, allowed: readonly T[], dflt: T): T =>
-  typeof v === "string" && (allowed as readonly string[]).includes(v) ? (v as T) : dflt;
+function sanitizeChoice(raw: unknown): EndpointChoice {
+  const r = isRecord(raw) ? raw : {};
+  const choice: EndpointChoice = {};
+  if (typeof r.endpointId === "string" && r.endpointId) choice.endpointId = r.endpointId;
+  if (typeof r.model === "string" && r.model) choice.model = r.model;
+  return choice;
+}
 
 /** Einzige Stelle, an der gespeicherte Daten zu Settings werden: unbekannte Felder fallen weg
  *  (so kommt nie eine URL oder ein Schlüssel zurück in `data.json`), Zahlen werden geklemmt. */
 export function normalizeSettings(raw: unknown): GhostlineSettings {
-  const r = isRecord(raw) ? raw : {};
-  const choiceRaw = isRecord(r.choice) ? r.choice : {};
-  const choice: EndpointChoice = {};
-  if (typeof choiceRaw.endpointId === "string" && choiceRaw.endpointId) choice.endpointId = choiceRaw.endpointId;
-  if (typeof choiceRaw.model === "string" && choiceRaw.model) choice.model = choiceRaw.model;
-  return {
-    enabled: typeof r.enabled === "boolean" ? r.enabled : DEFAULT_SETTINGS.enabled,
-    tabAction: oneOf(r.tabAction, ["accept-all", "accept-word", "none"] as const, "accept-all"),
-    requestPath: oneOf(r.requestPath, ["auto", "chat", "fim"] as const, "auto"),
-    delayMs: clamp(r.delayMs, DELAY_MIN, DELAY_MAX, DEFAULT_SETTINGS.delayMs),
-    contextChars: clamp(r.contextChars, CONTEXT_MIN, CONTEXT_MAX, DEFAULT_SETTINGS.contextChars),
-    excludePatterns: typeof r.excludePatterns === "string" ? r.excludePatterns : "",
-    choice,
-    request: sanitizeRequestSettings(r.request).settings,
-    showStatusBar: typeof r.showStatusBar === "boolean" ? r.showStatusBar : DEFAULT_SETTINGS.showStatusBar,
-  };
+  return validateSettings(DEFAULT_SETTINGS, raw, {
+    tabAction: oneOf(["accept-all", "accept-word", "none"] as const),
+    requestPath: oneOf(["auto", "chat", "fim"] as const),
+    delayMs: clampIntField(DELAY_MIN, DELAY_MAX),
+    contextChars: clampIntField(CONTEXT_MIN, CONTEXT_MAX),
+    choice: (v) => sanitizeChoice(v),
+    request: (v) => sanitizeRequestSettings(v).settings,
+  });
 }
