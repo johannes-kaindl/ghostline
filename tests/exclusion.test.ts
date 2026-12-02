@@ -12,8 +12,8 @@ describe("isPathExcluded", () => {
     expect(ex("Clippings/", "A/x.md")).toBe(false);
   });
   it("verankert mit Slash", () => {
-    expect(ex("80_Archiv/alt", "80_Archiv/alt/x.md")).toBe(true);
-    expect(ex("80_Archiv/alt", "B/80_Archiv/alt/x.md")).toBe(false);
+    expect(ex("Archive/old", "Archive/old/x.md")).toBe(true);
+    expect(ex("Archive/old", "B/Archive/old/x.md")).toBe(false);
   });
   it("Freigabe mit * und !Ordner/** (Review Focus 4)", () => {
     const p = "*\n!Notes/**";
@@ -24,8 +24,8 @@ describe("isPathExcluded", () => {
   });
   it("Dateimuster", () => { expect(ex("*.excalidraw.md", "Zeichnung.excalidraw.md")).toBe(true); });
   it("Ausnahme innerhalb eines ausgeschlossenen Ordners", () => {
-    expect(ex("80_Archiv/\n!80_Archiv/keep.md", "80_Archiv/keep.md")).toBe(false);
-    expect(ex("80_Archiv/\n!80_Archiv/keep.md", "80_Archiv/other.md")).toBe(true);
+    expect(ex("Archive/\n!Archive/keep.md", "Archive/keep.md")).toBe(false);
+    expect(ex("Archive/\n!Archive/keep.md", "Archive/other.md")).toBe(true);
   });
 });
 

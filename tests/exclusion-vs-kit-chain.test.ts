@@ -6,7 +6,7 @@ import { isPathExcluded } from "../src/core/exclusion";
  *  Befund (code-kit 0.63.0): `matchIgnoreChain` und die damalige Eigenfassung stimmen überein, solange keine Negation in einer
  *  TIEFEREN Stufe einen Treffer einer höheren Stufe freigibt. Dort weichen sie ab (26 von 348 Fällen): `matchIgnoreChain` lässt den
  *  Vorfahr-Treffer stehen („earlier hit stays a hit"), die Eigenfassung gibt frei (die tiefste Stufe mit Treffer entscheidet).
- *  Ghostlines Verhalten ist durch exclusion.test.ts („Ausnahme innerhalb eines ausgeschlossenen Ordners", `!80_Archiv/keep.md`)
+ *  Ghostlines Verhalten ist durch exclusion.test.ts („Ausnahme innerhalb eines ausgeschlossenen Ordners", `!Archive/keep.md`)
  *  festgelegt und gewollt. Seit code-kit 0.64.0 liefert das Kit diese Auswertung als `isIgnoredByLevels`; `isPathExcluded` ruft sie.
  *  Abnahme der Umstellung: `isPathExcluded` stimmt auf allen 348 Fällen mit der unverändert hier festgehaltenen früheren Eigenfassung überein. */
 function legacyIsPathExcluded(rules: readonly IgnoreRule[], filePath: string): boolean {
@@ -72,7 +72,7 @@ describe("isPathExcluded gegen matchIgnoreChain", () => {
   it("Beispiele der Abweichung", () => {
     expect(own("A/\n!A/b", "A/b/c.md")).toBe(false);
     expect(chain("A/\n!A/b", "A/b/c.md")).toBe(true);
-    expect(own("80_Archiv/\n!80_Archiv/keep.md", "80_Archiv/keep.md")).toBe(false);
-    expect(chain("80_Archiv/\n!80_Archiv/keep.md", "80_Archiv/keep.md")).toBe(true);
+    expect(own("Archive/\n!Archive/keep.md", "Archive/keep.md")).toBe(false);
+    expect(chain("Archive/\n!Archive/keep.md", "Archive/keep.md")).toBe(true);
   });
 });
