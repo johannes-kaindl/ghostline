@@ -10,7 +10,7 @@ Zuständigkeit: Ghostline besitzt die Zeilenvervollständigung im Editor. Endpun
 
 - `src/core/` ist rein: weder `obsidian` noch `@codemirror/*` (bewacht von `npm run check:pure`). Dort liegen Kontext, Prompt, Nachbearbeitung, Auslöser, Ausschluss, Settings-Modell.
 - Kit-Code liegt vendored unter `src/vendor/` und `tests/vendor/` (Konfiguration `tools/kit-sync.json`, Aufruf `bash tools/sync-kit.sh`, Prüfung mit `--check`); nie von Hand editiert; der Stand der Pins steht nur in der Konfiguration.
-- Settings gehen ausschließlich durch `normalizeSettings` (`src/core/settings.ts`): Whitelist, Zahlen geklemmt, nie eine URL oder ein Schlüssel in `data.json`.
+- Settings gehen ausschließlich durch `normalizeSettings` (`src/core/settings.ts`): code-kit `validateSettings` als Whitelist (Fremdfelder fallen weg), Zahlen geklemmt, nie eine URL oder ein Schlüssel in `data.json`.
 - Endpunkt, Token und Modell-Liste kommen vom `llm-endpoint-manager` über das Kit-Modul `endpoint-source`; Schlüssel liegen im Obsidian-Schlüsselbund. `minAppVersion` 1.15.1 ist der Dach-Floor (aktuelle öffentliche Obsidian-Version) und der Floor der vendorten Kit-Dateien ab 0.116.0.
 - Sampling schreibt das Plugin nie fest: `completeParams` (`src/llm/paths.ts`) löst die FIM-Werte aus der Kit-Tabelle `sampling-profiles`, Modus `complete`; der Chat-Pfad bekommt sie von der Kit-Verbindung (`createLlmConnection`, `managerOnly`, `llm.complete`). Keine feste Temperatur im Plugin-Code. Der FIM-Pfad meldet über `llm.session` (`recordRequest`, `report`), der Chat-Pfad über die Verbindung selbst, damit es eine Sitzung gibt.
 - Zwei Anfragewege hinter einer Schnittstelle (`CompletionPath`): Chat über den Kit-Chat-Client, FIM über den eigenen schmalen Client `src/llm/fim-client.ts` (Kit-Kandidat ab dem zweiten Konsumenten). FIM gibt es nur für Familien mit gemessenem Eintrag in `FIM_TEMPLATES` (aktuell Qwen2.5-Coder).
@@ -50,7 +50,7 @@ Befunde und Entscheidungen stehen im Cockpit `25_Coding/ghostline/`; hier nur, w
 
 ## Abweichungen von der Leitkonvention
 
-- UI-STANDARD §5 (Settings über `mergeSettings`): stattdessen `normalizeSettings` mit Whitelist, weil `mergeSettings` Defaults auffüllt, aber Fremdfelder nicht verwirft; die Whitelist ist die Datenschutz-Zusage aus Spec § 8.1. gilt-solange: mergeSettings keine Whitelist kennt
+- UI-STANDARD §5 (Settings über `mergeSettings`): stattdessen `normalizeSettings` über `validateSettings` (Whitelist), weil `mergeSettings` Defaults auffüllt, aber Fremdfelder nicht verwirft; die Whitelist ist die Datenschutz-Zusage aus Spec § 8.1. gilt-solange: mergeSettings keine Whitelist kennt
 
 ## UI-Abweichungen
 
