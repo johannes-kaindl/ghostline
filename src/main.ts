@@ -4,6 +4,7 @@ import "./i18n/strings";
 import { getLang, pickLang, setLang, t } from "./vendor/kit/i18n";
 import { checkResponse, type FamilyId } from "./vendor/kit/sampling-profiles";
 import { onEndpointManagerChanged } from "./vendor/kit-obsidian/endpoint-source";
+import { openPluginSettings } from "./vendor/kit-obsidian/plugin-settings";
 import { requestUrlTransport, xhrSseTransport } from "./vendor/kit-obsidian/chat-transport";
 import { createLlmConnection, type LlmConnection } from "./vendor/kit-obsidian/llm-connection";
 import { realClock } from "./vendor/kit-obsidian/clock";
@@ -171,8 +172,7 @@ export default class GhostlinePlugin extends Plugin {
 
   private async onStatusClick(): Promise<void> {
     if (this.settings.enabled && this.statusState.ownAction === true) {
-      const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } }).setting;
-      setting?.open(); setting?.openTabById(this.manifest.id);
+      openPluginSettings(this.app, this.manifest.id);
       return;
     }
     await this.toggleEnabled();
