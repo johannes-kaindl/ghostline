@@ -10,7 +10,6 @@ import { GhostlineController } from "./obsidian/controller";
 import type { Target } from "./obsidian/session";
 import { GHOSTLINE_STRINGS } from "./strings";
 
-export { GHOSTLINE_CSS } from "./styles";
 export { GHOSTLINE_STRINGS, GHOSTLINE_STRINGS_EN, GHOSTLINE_STRINGS_DE } from "./strings";
 export { GhostlineController } from "./obsidian/controller";
 

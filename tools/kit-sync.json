@@ -161,7 +161,7 @@
           "../../kit-obsidian/"
         ]
       ],
-      "ref": "ad43133",
+      "ref": "6d0844c",
       "vendorJson": "src/vendor/kit-app"
     },
     {
@@ -182,7 +182,7 @@
           "../../../kit-obsidian/"
         ]
       ],
-      "ref": "ad43133",
+      "ref": "6d0844c",
       "vendorJson": false
     },
     {
@@ -203,7 +203,7 @@
           "../../../kit-obsidian/"
         ]
       ],
-      "ref": "ad43133",
+      "ref": "6d0844c",
       "vendorJson": false
     }
   ]
