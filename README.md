@@ -4,7 +4,7 @@
 
 **Inline ghost-text completion for the current line, powered by a local LLM. Tab accepts.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/ghostline?label=release)](https://github.com/johannes-kaindl/ghostline/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.11.4%2B%20·%20desktop-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/ghostline?label=release)](https://github.com/johannes-kaindl/ghostline/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.15.1%2B%20·%20desktop-7c3aed)
 
 <p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/ghostline/main/docs/images/hero-demo.webp" width="800" alt="The words “evening we” are typed in a note, the editor waits a moment, a grey ghost-text suggestion appears behind the cursor, and Tab turns it into text"><br><sub>The suggestion is the answer of a local model (qwen2.5-coder-7b); the clip shortens the wait before it to 1.2 s.</sub></p>
 
@@ -20,7 +20,7 @@ While you write, Ghostline waits for a short pause, asks a local model how the c
 
 ## Requirements
 
-- **Obsidian 1.11.4+, desktop only.** The endpoint keys live in Obsidian's keychain, which needs `app.secretStorage` from that version on.
+- **Obsidian 1.15.1+, desktop only.** The endpoint keys live in Obsidian's keychain (`app.secretStorage`).
 - **The LLM Endpoint Manager plugin.** Ghostline has no endpoint list of its own: endpoints, API keys and the model list come from the manager, and keys are kept in the Obsidian keychain by the manager.
 - **A local LLM server** with a model loaded, for example LM Studio. New to local LLMs? The **[local LLM setup guide](https://jkaindl.de/uplink/llm-setup/)** walks you through server and model.
 

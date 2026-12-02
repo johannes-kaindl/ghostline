@@ -5,31 +5,19 @@ import { createDebouncer, excludeDescription, parseBounded } from "../core/setti
 import { realClock } from "../vendor/kit-obsidian/clock";
 import { githubHelpUrls, helpSettingDefinition } from "../vendor/kit-obsidian/help-setting";
 import { statusBarSettingDefinition } from "../vendor/kit-obsidian/status-bar-item";
-import { renderSettingDefinitions, settingBodyHost, installTabRefreshOnOpen } from "../vendor/kit-obsidian/settings_walker";
+import { settingBodyHost } from "../vendor/kit-obsidian/setting-body-host";
 import type { LlmConnection } from "../vendor/kit-obsidian/llm-connection";
 import { CONTEXT_MAX, CONTEXT_MIN, DELAY_MAX, DELAY_MIN, type RequestPathSetting, type TabAction } from "../core/settings";
 
-type ItemDef = { name?: string; desc?: string; control?: { type: "toggle" | "number"; key: string; min?: number }; render?: (s: Setting) => void };
+type ItemDef = { name?: string; desc?: string; control?: { type: "toggle" | "number"; key: string; min?: number }; render?: (s: Setting) => void | (() => void) };
 type GroupDef = { type: "group"; heading: string; items: ItemDef[] };
 
 export class GhostlineSettingTab extends PluginSettingTab {
-  private cleanupPrevious: () => void = () => {};
-  private uninstallRefresh: () => void = () => {};
-  /** Ausstehende Muster-Speicherung; `hide()` und jeder Neuaufbau führen sie vorher aus. */
+  /** Ausstehende Muster-Speicherung; `hide()` und das Verwerfen der Zeile führen sie sofort aus. */
   private readonly patternSave = createDebouncer(realClock, 400, () => { void this.plugin.saveSettings(); });
 
   constructor(app: App, private readonly plugin: GhostlinePlugin, private readonly llm: LlmConnection) {
     super(app, plugin);
-    this.installRefresh();
-  }
-
-  /** Ab Obsidian 1.13 zeichnet renderTab() bei gleicher Zeilenzahl nicht neu; ohne den Hook
-   *  blieben „kein Manager“-Hinweis und „Letzte Anfrage“ veraltet. Idempotent: entfernt erst den
-   *  vorigen Hook. `hide()` entfernt ihn NICHT — ab 1.13 ruft das Öffnen `renderTab()` und nicht
-   *  `display()`; ein in `hide()` entfernter Hook käme beim zweiten Öffnen nie zurück (Final-Review M3). */
-  private installRefresh(): void {
-    this.uninstallRefresh();
-    this.uninstallRefresh = installTabRefreshOnOpen(this, () => this.renderImperative());
   }
 
   hide(): void { this.patternSave.flush(); this.llm.hideSettings(); }
@@ -50,7 +38,7 @@ export class GhostlineSettingTab extends PluginSettingTab {
         { name: t("set.delay"), desc: t("set.delayDesc", String(DELAY_MIN), String(DELAY_MAX)), render: (s) => { this.renderNumber(s, "delayMs", DELAY_MIN, DELAY_MAX); } },
         { name: t("set.context"), desc: t("set.contextDesc", String(CONTEXT_MIN), String(CONTEXT_MAX)), render: (s) => { this.renderNumber(s, "contextChars", CONTEXT_MIN, CONTEXT_MAX); } },
       ] },
-      { type: "group", heading: t("set.groupExclusions"), items: [{ name: t("set.exclude"), desc: t("set.excludeDesc"), render: (s) => { this.renderExclusions(s); } }] },
+      { type: "group", heading: t("set.groupExclusions"), items: [{ name: t("set.exclude"), desc: t("set.excludeDesc"), render: (s) => this.renderExclusions(s) }] },
     ];
     const help = helpSettingDefinition({
       ...githubHelpUrls("ghostline"),
@@ -67,7 +55,8 @@ export class GhostlineSettingTab extends PluginSettingTab {
     });
   }
 
-  private renderExclusions(s: Setting): void {
+  /** Gibt den Abbau der Zeile zurück: verwirft der Host sie, wird eine ausstehende Änderung vorher gespeichert. */
+  private renderExclusions(s: Setting): () => void {
     s.setDesc(excludeDescription(this.plugin.settings.excludePatterns));
     s.addTextArea((ta) => {
       ta.setValue(this.plugin.settings.excludePatterns);
@@ -81,6 +70,7 @@ export class GhostlineSettingTab extends PluginSettingTab {
       });
       ta.inputEl.addEventListener("change", () => { this.patternSave.flush(); });
     });
+    return () => { this.patternSave.flush(); };
   }
 
   private renderNumber(s: Setting, key: "delayMs" | "contextChars", min: number, max: number): void {
@@ -94,14 +84,6 @@ export class GhostlineSettingTab extends PluginSettingTab {
         tx.setValue(String(this.plugin.settings[key]));
       });
     });
-  }
-
-  display(): void { this.installRefresh(); this.renderImperative(); }
-  private renderImperative(): void {
-    this.patternSave.flush();
-    this.cleanupPrevious();
-    this.containerEl.empty();
-    this.cleanupPrevious = renderSettingDefinitions(this.containerEl, this.getSettingDefinitions(), this, this.app);
   }
 
   getControlValue(key: string): string | number | boolean | undefined {

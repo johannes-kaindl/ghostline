@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- Requires Obsidian 1.15.1 or newer. Users on an older version keep the previous release.
 - Shared library update (obsidian-kit 0.116.0, code-kit 0.97.0). A warning next to the model row of the settings now appears as a readable line below the row instead of a tooltip.
 
 ## [0.4.2] — 2026-11-19

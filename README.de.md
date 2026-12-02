@@ -4,7 +4,7 @@
 
 **Inline-Ghost-Text-Vervollständigung für die aktuelle Zeile, angetrieben von einem lokalen LLM. Tab übernimmt.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/ghostline?label=release)](https://github.com/johannes-kaindl/ghostline/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.11.4%2B%20·%20desktop-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/ghostline?label=release)](https://github.com/johannes-kaindl/ghostline/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.15.1%2B%20·%20desktop-7c3aed)
 
 <p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/ghostline/main/docs/images/hero-demo.webp" width="800" alt="In einer Notiz werden die Wörter „evening we“ getippt, der Editor wartet kurz, hinter dem Cursor erscheint ein grauer Ghost-Text-Vorschlag, und Tab macht ihn zu Text"><br><sub>Der Vorschlag ist die Antwort eines lokalen Modells (qwen2.5-coder-7b); der Clip kürzt die Wartezeit davor auf 1,2 s.</sub></p>
 
@@ -20,7 +20,7 @@ Während du schreibst, wartet Ghostline eine kurze Pause ab, fragt ein lokales M
 
 ## Requirements
 
-- **Obsidian 1.11.4+, nur Desktop.** Die Endpunkt-Schlüssel liegen im Schlüsselbund von Obsidian, wofür ab dieser Version `app.secretStorage` nötig ist.
+- **Obsidian 1.15.1+, nur Desktop.** Die Endpunkt-Schlüssel liegen im Schlüsselbund von Obsidian (`app.secretStorage`).
 - **Das Plugin LLM Endpoint Manager.** Ghostline hat keine eigene Endpunktliste: Endpunkte, API-Schlüssel und Modellliste kommen vom Manager, und der Manager hält die Schlüssel im Obsidian-Schlüsselbund.
 - **Ein lokaler LLM-Server** mit geladenem Modell, zum Beispiel LM Studio. Neu bei lokalen LLMs? Die **[Anleitung zum lokalen LLM](https://jkaindl.de/uplink/llm-setup/)** führt dich durch Server und Modell.
 
