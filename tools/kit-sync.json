@@ -137,6 +137,74 @@
         "linear-probe",
         "obsidian-mock"
       ]
+    },
+    {
+      "dir": "src/vendor/kit-app/ghostline",
+      "source": "obsidian-kit",
+      "from": "src/apps/ghostline",
+      "modules": [
+        "index",
+        "strings",
+        "styles"
+      ],
+      "rewrite": [
+        [
+          "../../vendor/code-kit/pure/",
+          "../../kit/"
+        ],
+        [
+          "../../pure/",
+          "../../kit/"
+        ],
+        [
+          "../../obsidian/",
+          "../../kit-obsidian/"
+        ]
+      ],
+      "ref": "ad43133",
+      "vendorJson": "src/vendor/kit-app"
+    },
+    {
+      "dir": "src/vendor/kit-app/ghostline/core",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/ghostline/core",
+      "rewrite": [
+        [
+          "../../../vendor/code-kit/pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../obsidian/",
+          "../../../kit-obsidian/"
+        ]
+      ],
+      "ref": "ad43133",
+      "vendorJson": false
+    },
+    {
+      "dir": "src/vendor/kit-app/ghostline/obsidian",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/ghostline/obsidian",
+      "rewrite": [
+        [
+          "../../../vendor/code-kit/pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../obsidian/",
+          "../../../kit-obsidian/"
+        ]
+      ],
+      "ref": "ad43133",
+      "vendorJson": false
     }
   ]
 }

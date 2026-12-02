@@ -33,7 +33,7 @@ import { cwd } from "node:process";
 import { Cdp, attachTo, beimAbbruch, bereiteInstanzVor, clickReal, closeExtraLeaves, entferneFakeManager, istAbgebrochen, installFakeManager as installZentralFakeManager, notices, pollUntil, requireVisible, schliesseEinstellungen, setPluginSetting } from "../../tools/obsidian-cdp/cdp.js";
 import { startLlmStub, type StubAnfrage } from "../../tools/obsidian-cdp/llm-stub.js";
 import { createBilanz, parseArgs, runDriver } from "../../tools/obsidian-cdp/bilanz.js";
-import { ERROR_PAUSE_MS, normalizeSettings } from "../src/core/settings.js";
+import { ERROR_PAUSE_MS, normalizeSettings } from "../src/vendor/kit-app/ghostline/core/settings.js";
 import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
 
 const REPO_NAME = "ghostline";

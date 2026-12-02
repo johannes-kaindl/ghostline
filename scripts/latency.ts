@@ -8,16 +8,16 @@
  * `buildFimPrompt` (nur wenn `fimTemplateFor(model)` trifft).
  *
  * Sampling: NICHT die festen Werte aus dem Plan (temperature 0.2). Das Plugin schreibt keine feste Temperatur; die Werte
- * kommen aus der Kit-Tabelle, Modus `complete` (`completeParams` in src/llm/paths.ts, Backend `lmstudio`, Familie aus
+ * kommen aus der Kit-Tabelle, Modus `complete` (`completeParams` in src/vendor/kit-app/ghostline/obsidian/paths.ts, Backend `lmstudio`, Familie aus
  * dem Modellnamen). Das Skript baut die Parameter genauso, damit es die Anfrage misst, die das Plugin sendet
  * (max_tokens 40 und reasoning_effort aus der Familie stecken darin; stop `["\n"]` wie im Plugin).
  * Abbruchprobe: max_tokens 400, nach dem ersten Stück abbrechen, sofort eine zweite Anfrage.
  */
-import { buildContext } from "../src/core/context";
-import { fimTemplateFor } from "../src/core/fim-templates";
-import { buildChatMessages, buildFimPrompt } from "../src/core/prompt";
-import { completeParams, STOP } from "../src/llm/paths";
-import { DEFAULT_SETTINGS } from "../src/core/settings";
+import { buildContext } from "../src/vendor/kit-app/ghostline/core/context";
+import { fimTemplateFor } from "../src/vendor/kit-app/ghostline/core/fim-templates";
+import { buildChatMessages, buildFimPrompt } from "../src/vendor/kit-app/ghostline/core/prompt";
+import { completeParams, STOP } from "../src/vendor/kit-app/ghostline/obsidian/paths";
+import { DEFAULT_SETTINGS } from "../src/vendor/kit-app/ghostline/core/settings";
 import { familyFromName } from "../src/vendor/kit/sampling-profiles";
 import { abortVerdict, fmtMs, formatTable, median, parseArgs, parseSseText, percentile, type Row } from "./latency-lib";
 
