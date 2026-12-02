@@ -851,24 +851,25 @@ async function g19(cdp: Cdp, fake: FakeLlm): Promise<void> {
 }
 
 
-/** Laesst den ECHTEN Einstellungs-Tab des Plugins in einen losgeloesten Host im Hauptfenster zeichnen (die Einstellungen
- *  selbst oeffnen in der Zweitinstanz als Pop-out, das ein DOM-Check hier nicht sieht) und liest die Struktur. */
+/** Oeffnet den ECHTEN Einstellungs-Tab des Plugins und liest seine Struktur aus `containerEl`. Die Einstellungen oeffnen in der
+ *  Zweitinstanz als Pop-out, das ein DOM-Check im Hauptfenster nicht sieht; die Referenz auf den Tab sieht es. Seit dem Floor 1.15.1
+ *  zeichnet der Host aus `getSettingDefinitions()`, eine eigene `display()` gibt es nicht mehr. */
 async function rendereVerbindung(cdp: Cdp): Promise<{ text: string; listAdd: number; collapsible: boolean; manager: boolean; tab: boolean }> {
   return cdp.evaluate(`
-    const tab = (app.setting.pluginTabs ?? []).find((t) => t.id === ${q(PLUGIN_ID)});
-    const host = document.body.createDiv();
-    const alt = tab ? tab.containerEl : null;
-    if (tab) { tab.containerEl = host; tab.display(); }
+    const s = app.setting;
+    s.open();
+    s.openTabById(${q(PLUGIN_ID)});
     await new Promise((r) => setTimeout(r, 1200));
+    const tab = s.activeTab && s.activeTab.id === ${q(PLUGIN_ID)} ? s.activeTab : null;
+    const host = tab ? tab.containerEl : null;
     const out = {
       tab: !!tab,
-      text: host.textContent ?? "",
-      listAdd: host.querySelectorAll("input[placeholder*='endpoint' i]").length,
-      collapsible: !!host.querySelector(".okit-collapsible"),
+      text: host ? (host.textContent ?? "") : "",
+      listAdd: host ? host.querySelectorAll("input[placeholder*='endpoint' i]").length : 0,
+      collapsible: !!(host && host.querySelector(".okit-collapsible")),
       manager: !!app.plugins.plugins[${q(MANAGER_ID)}],
     };
-    if (tab) { tab.hide(); tab.containerEl = alt; }
-    host.remove();
+    s.close();
     return out;
   `);
 }
