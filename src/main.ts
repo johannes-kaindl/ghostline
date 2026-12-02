@@ -1,8 +1,9 @@
-import { MarkdownView, Plugin, editorInfoField, getLanguage, type Editor } from "obsidian";
+import { MarkdownView, Plugin, editorInfoField, type Editor } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import "./i18n/strings";
-import { getLang, pickLang, setLang, t } from "./vendor/kit/i18n";
+import { getLang, t } from "./vendor/kit/i18n";
 import { checkResponse, type FamilyId } from "./vendor/kit/sampling-profiles";
+import { initPluginLanguage } from "./vendor/kit-obsidian/plugin-language";
 import { onEndpointManagerChanged } from "./vendor/kit-obsidian/endpoint-source";
 import { openPluginSettings } from "./vendor/kit-obsidian/plugin-settings";
 import { requestUrlTransport, xhrSseTransport } from "./vendor/kit-obsidian/chat-transport";
@@ -21,8 +22,6 @@ import { StatusItem, type StatusState } from "./obsidian/status-item";
 import { applyStatus, noEndpointPatch } from "./obsidian/status-model";
 import { GhostlineSettingTab } from "./obsidian/settings-tab";
 
-function safeGetLanguage(): string | null { try { return getLanguage(); } catch { return null; } }
-
 function viewOf(editor: Editor): EditorView | null {
   const cm = (editor as unknown as { cm?: unknown }).cm;
   return cm instanceof EditorView ? cm : null;
@@ -40,7 +39,7 @@ export default class GhostlinePlugin extends Plugin {
   });
 
   async onload(): Promise<void> {
-    setLang(pickLang(safeGetLanguage()));
+    initPluginLanguage();
     this.settings = normalizeSettings(await this.loadData());
     this.statusState.enabled = this.settings.enabled;
     this.exclusions.invalidate();
