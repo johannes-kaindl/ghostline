@@ -2,7 +2,7 @@
   "source": "code-kit",
   "version": "0.97.0",
   "sha": "d472452",
-  "vendored": "sse.ts, endpoint.ts, endpoint_config.ts, is-record.ts, error_body.ts, i18n.ts, settings.ts, reasoning.ts, sampling-profiles.ts, ignore.ts, timeout.ts, model-choice.ts, think-splitter.ts, endpoint_diagnostics.ts, model-list-cache.ts, backend-probe.ts, capabilities.ts, regexp-escape.ts, redact.ts, secrets.ts, embeddings-client.ts, model-context.ts, markdown-table.ts, anthropic-wire.ts, error-message.ts, clipboard.ts",
+  "vendored": "sse.ts, endpoint.ts, endpoint_config.ts, is-record.ts, error_body.ts, i18n.ts, settings.ts, reasoning.ts, sampling-profiles.ts, ignore.ts, timeout.ts, model-choice.ts, think-splitter.ts, endpoint_diagnostics.ts, model-list-cache.ts, backend-probe.ts, capabilities.ts, regexp-escape.ts, redact.ts, secrets.ts, embeddings-client.ts, model-context.ts, markdown-table.ts, anthropic-wire.ts, error-message.ts, debounce.ts, clipboard.ts",
   "obsidian_kit_version": "0.116.0",
   "obsidian_kit_sha": "bca2434",
   "obsidian_kit_vendored": "endpoint-source.ts, endpoint-secret-hook.ts, override-guard.ts",

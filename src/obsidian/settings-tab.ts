@@ -1,7 +1,8 @@
 import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
 import type GhostlinePlugin from "../main";
 import { getLang, t } from "../vendor/kit/i18n";
-import { createDebouncer, excludeDescription, parseBounded } from "../core/settings-input";
+import { excludeDescription, parseBounded } from "../core/settings-input";
+import { debounced } from "../vendor/kit/debounce";
 import { realClock } from "../vendor/kit-obsidian/clock";
 import { githubHelpUrls, helpSettingDefinition } from "../vendor/kit-obsidian/help-setting";
 import { statusBarSettingDefinition } from "../vendor/kit-obsidian/status-bar-item";
@@ -14,7 +15,7 @@ type GroupDef = { type: "group"; heading: string; items: ItemDef[] };
 
 export class GhostlineSettingTab extends PluginSettingTab {
   /** Ausstehende Muster-Speicherung; `hide()` und das Verwerfen der Zeile führen sie sofort aus. */
-  private readonly patternSave = createDebouncer(realClock, 400, () => { void this.plugin.saveSettings(); });
+  private readonly patternSave = debounced(() => { void this.plugin.saveSettings(); }, 400, realClock);
 
   constructor(app: App, private readonly plugin: GhostlinePlugin, private readonly llm: LlmConnection) {
     super(app, plugin);

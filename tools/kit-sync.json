@@ -37,7 +37,8 @@
         "model-context",
         "markdown-table",
         "anthropic-wire",
-        "error-message"
+        "error-message",
+        "debounce"
       ]
     },
     {
