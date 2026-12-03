@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-03
+
 ### Changed
 
 - Internal: the plugin code moved into the shared library (obsidian-kit) and is vendored into this repository. No change in behaviour, settings or wording.
