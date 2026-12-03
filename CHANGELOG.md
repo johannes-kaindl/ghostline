@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Internal: the plugin code moved into the shared library (obsidian-kit) and is vendored into this repository. No change in behaviour, settings or wording.
 
+### Fixed
+
+- In the settings, the "Request" section now lines up with the neighbouring rows inside its card instead of sitting at the edge, and is separated from the card bottom like the other rows.
+
 ## [0.5.0] — 2026-12-02
 
 ### Changed
