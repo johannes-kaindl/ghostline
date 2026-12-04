@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.117.0, src/apps/ghostline/core/completion-sse.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.121.0, src/apps/ghostline/core/completion-sse.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** code-kit-Kandidat (ab dem zweiten Verbraucher): text-Variante von parseSSE.
  *  SSE-Zeilen von `/v1/completions`: der Text steht in `choices[0].text`. Gegenstück zu
  *  `parseSSE` (code-kit), das nur `delta.content` liest. Rein, ohne Zustand. */

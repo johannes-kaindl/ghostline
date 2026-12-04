@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.117.0"
+      "ref": "5d9333f82b58b83fc9bd98c42974bfe8b13e20a3"
     },
     "code-kit": {
-      "ref": "0.97.0"
+      "ref": "0.103.0"
     }
   },
   "targets": [
@@ -40,7 +40,8 @@
         "error-message",
         "debounce",
         "settings_schema",
-        "num"
+        "num",
+        "cli-contract"
       ]
     },
     {
@@ -111,7 +112,8 @@
         "model-bar-strings",
         "setting-body-host",
         "status-indicator",
-        "thinking-control"
+        "thinking-control",
+        "cli-actions"
       ],
       "rewrite": [
         [

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.117.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.121.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { MarkdownView, editorInfoField, type App, type Editor, type Plugin } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { getLang, t } from "../../../kit/i18n";
@@ -10,6 +10,9 @@ import { createLlmConnection, type LlmConnection } from "../../../kit-obsidian/l
 import { realClock } from "../../../kit-obsidian/clock";
 import { DEFAULT_SETTINGS, MAX_TOKENS, normalizeSettings, type GhostlineSettings } from "../core/settings";
 import { createExclusionCache } from "../core/exclusion";
+import type { CliRegistration } from "../../../kit-obsidian/cli-actions";
+import type { EndpointSourceResult } from "../../../kit/endpoint-source";
+import { registerGhostlineCli } from "./cli";
 import { ghostCommandAvailable } from "./ghost-command";
 import { ghostField } from "./ghost-field";
 import { ghostKeymap } from "./ghost-keymap";
@@ -31,6 +34,8 @@ export class GhostlineController {
   settings: GhostlineSettings = DEFAULT_SETTINGS;
   /** Die LLM-Anbindung (nur über den LLM Endpoint Manager): Auflösung, Parameter, Client, Prüfung der Antwort, Settings-Abschnitte. */
   llm!: LlmConnection;
+  /** Ergebnis der Anmeldung am Obsidian-CLI. */
+  cli!: CliRegistration;
   private status!: StatusItem;
   private statusState: StatusState = { enabled: true, kind: "ok" };
   private readonly exclusions = createExclusionCache(() => this.settings.excludePatterns, (p) => {
@@ -144,6 +149,8 @@ export class GhostlineController {
     // Das Kit-Abo meldet sich selbst nach, wenn der Manager erst nach diesem Plugin erscheint (obsidian-kit 0.61.0), und ruft den
     // Rückruf dann einmal: `invalidate` verträgt das. Kein `onLayoutReady` mehr nötig.
     this.plugin.register(onEndpointManagerChanged(this.app, () => { this.llm.invalidate(); }));
+
+    this.cli = registerGhostlineCli(this.plugin, this);
   }
 
   async saveSettings(): Promise<void> {
@@ -152,13 +159,19 @@ export class GhostlineController {
   }
 
   /** Aufgelöster Endpunkt für die Anfrage; die Verbindung löst den Manager bei jedem Aufruf frisch auf. */
-  async target(): Promise<Target | null> {
+  async target(): Promise<Target | null> { return (await this.resolution()).target; }
+
+  /** Die Auflösung samt Herkunft: `target` wie in der Anfrage, `source` für den Grund, wenn es keins gibt (`null`: die Auflösung warf). */
+  async resolution(): Promise<{ target: Target | null; source: EndpointSourceResult | null }> {
     try {
       const r = await this.llm.resolve();
-      if (!r.config || !r.sentModel) return null;
-      return { endpoint: r.config, model: r.sentModel, family: r.family, backend: r.backend };
-    } catch { return null; }
+      const target = r.config && r.sentModel ? { endpoint: r.config, model: r.sentModel, family: r.family, backend: r.backend } : null;
+      return { target, source: r };
+    } catch { return { target: null, source: null }; }
   }
+
+  /** Der Zustand, den die Statusleiste gerade zeigt (nur lesen). */
+  statusSnapshot(): Readonly<StatusState> { return this.statusState; }
 
   private setStatus(patch: Partial<StatusState>): void {
     this.statusState = applyStatus(this.statusState, patch, this.settings.enabled);

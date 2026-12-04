@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.117.0, src/apps/ghostline/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.121.0, src/apps/ghostline/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von Ghostline (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile trägt das Kit (`helpSettingDefinitionFor`). */
 export const GHOSTLINE_STRINGS_EN: Record<string, string> = {
   "plugin.name": "Ghostline",

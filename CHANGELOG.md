@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Ghostline can be driven from the Obsidian command line (Obsidian 1.12.2 or newer): `ghostline:status` shows the switches and the kind of the last status, `ghostline:endpoint` names the endpoint, model, family and backend the next request would use (never the address or a key), and `ghostline:toggle` turns suggestions on or off, with `dry-run`.
+
+### Changed
+
+- Internal: shared library update (obsidian-kit 0.121.0 plus the command line binding, code-kit 0.103.0).
+
 ## [0.6.0] — 2026-12-03
 
 ### Changed

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.117.0, src/apps/ghostline/obsidian/chat-path.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.121.0, src/apps/ghostline/obsidian/chat-path.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { LlmConnection } from "../../../kit-obsidian/llm-connection";
 import { buildChatMessages } from "../core/prompt";
 import { STOP, type CompletionPath, type PathResult } from "./paths";
