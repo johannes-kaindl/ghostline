@@ -72,6 +72,48 @@ npm run build   # produces main.js
 - **Request path:** "Automatic" uses fill-in-the-middle (FIM) for models whose family has a known template (currently Qwen2.5-Coder) and chat for everything else.
 - **Excluding notes:** by pattern in the settings or with `ghostline: false` in a note's properties, see [Exclude notes](https://github.com/johannes-kaindl/ghostline/blob/main/docs/how-to/exclude-notes.md).
 
+## Command line
+
+Ghostline adds commands to Obsidian's command line interface (switch it on in Obsidian's general settings; the interface exists since Obsidian 1.12.2, and Ghostline needs 1.15.1 anyway). They run as `obsidian <command>`, work against the running desktop app and answer in English. For a vault that is not the default one, put `vault=<name>` **in front of** the command, otherwise the answer is `Error: Command … not found`; behind the command `vault=` selects nothing and is refused. The exit code of the CLI is 0 for errors too: an error is a line `Error: …` on standard output, or `"ok":false` with `format=json`.
+
+| Command | Parameters | What it does |
+|---|---|---|
+| `ghostline:status` | `format=json` | Reads: the commands and the switches (on or off, Tab key, request path, pause, context length, number of exclusion patterns, status bar, whether an endpoint is pinned) and the kind of the last status. Never the status text, the patterns, an address or a key |
+| `ghostline:endpoint` | `format=json` | Reads: endpoint id and name, model, family and backend the next request would use |
+| `ghostline:toggle` | `state=on` or `state=off` (without it: flip), `dry-run`, `format=json` | Turns suggestions on or off and saves that setting |
+
+```text
+$ obsidian ghostline:endpoint
+The next suggestion request would go to Proof Server with model invented-model-7b.
+endpoint id: ep-proof
+family: qwen3.6
+backend: lmstudio
+```
+
+A dry run, the same call for real, and a flip back (answers shortened to the fields that carry the result):
+
+```text
+$ obsidian ghostline:toggle state=off dry-run format=json
+{"ok":true,"effect":"none","dry_run":true,"planned":{"effect":"changed","paths":[]},"data":{"enabled_before":true,"enabled_after":false}, …}
+
+$ obsidian ghostline:toggle state=off format=json
+{"ok":true,"effect":"changed","paths":[],"state_only":true,"data":{"enabled_before":true,"enabled_after":false}, …}
+
+$ obsidian ghostline:toggle
+Turned suggestions on.
+```
+
+Without the LLM Endpoint Manager there is no endpoint to name:
+
+```text
+$ obsidian ghostline:endpoint format=json
+{"ok":false,"error":{"code":"not-found","message":"no endpoint: the LLM Endpoint Manager plugin is not installed or not enabled", …}, …}
+```
+
+- **What `toggle` does besides its answer:** it names no `paths` because no note is touched; it saves the plugin's settings. Turning off dismisses the suggestions visible in open editors. While suggestions are on, typing in an editor sends the text around the cursor to the endpoint, as described under [How it works](#how-it-works).
+- **What `endpoint` does:** it asks the LLM Endpoint Manager, the same way a request does; Ghostline sends no text of a note. If the endpoint chosen in Ghostline cannot be used and the automatic one steps in, the answer says so (`chosen_skipped`).
+- **No command line form:** accept, accept next word, dismiss and "Suggest now" need an editor and a cursor.
+
 ## Configuration
 
 <a href="https://raw.githubusercontent.com/johannes-kaindl/ghostline/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/ghostline/main/docs/images/thumbs/settings.png" width="380" alt="The Ghostline settings tab with the Help, Endpoint, Behavior (with the Status bar switch) and Exclusions groups"></a><br><sub>Click the preview for the full-size image</sub>

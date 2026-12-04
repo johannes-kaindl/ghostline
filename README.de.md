@@ -72,6 +72,48 @@ npm run build   # erzeugt main.js
 - **Anfrageweg:** „Automatisch“ nutzt Fill-in-the-Middle (FIM) für Modelle, deren Familie eine bekannte Vorlage hat (derzeit Qwen2.5-Coder), und Chat für alles andere.
 - **Notizen ausschließen:** per Muster in den Einstellungen oder mit `ghostline: false` in den Eigenschaften einer Notiz, siehe [Notizen ausschließen](https://github.com/johannes-kaindl/ghostline/blob/main/docs/how-to/exclude-notes.md).
 
+## Kommandozeile
+
+Ghostline meldet Befehle an der Kommandozeile von Obsidian an (in den allgemeinen Einstellungen von Obsidian einschalten; die Schnittstelle gibt es seit Obsidian 1.12.2, Ghostline braucht ohnehin 1.15.1). Sie laufen als `obsidian <befehl>`, wirken in der laufenden Desktop-App und antworten auf Englisch. In einem Vault, der nicht der Standard-Vault ist, steht `vault=<Name>` **vor** dem Befehl, sonst lautet die Antwort `Error: Command … not found`; hinter dem Befehl wählt `vault=` nichts und wird abgelehnt. Der Exit-Code des CLI ist auch bei Fehlern 0: Ein Fehler ist eine Zeile `Error: …` auf der Standardausgabe oder mit `format=json` ein `"ok":false`.
+
+| Befehl | Parameter | Was er tut |
+|---|---|---|
+| `ghostline:status` | `format=json` | Liest: die Befehle und die Schalter (an oder aus, Tab-Taste, Anfrageweg, Pause, Kontextlänge, Zahl der Ausschlussmuster, Statusleiste, ob ein Endpunkt fest gewählt ist) und die Art des letzten Zustands. Nie den Statustext, die Muster, eine Adresse oder einen Schlüssel |
+| `ghostline:endpoint` | `format=json` | Liest: Id und Name des Endpunkts, Modell, Familie und Backend, die die nächste Anfrage nutzen würde |
+| `ghostline:toggle` | `state=on` oder `state=off` (ohne Angabe: umschalten), `dry-run`, `format=json` | Schaltet die Vorschläge ein oder aus und speichert die Einstellung |
+
+```text
+$ obsidian ghostline:endpoint
+The next suggestion request would go to Proof Server with model invented-model-7b.
+endpoint id: ep-proof
+family: qwen3.6
+backend: lmstudio
+```
+
+Ein Probelauf, derselbe Aufruf in echt und das Zurückschalten (Antworten auf die tragenden Felder gekürzt):
+
+```text
+$ obsidian ghostline:toggle state=off dry-run format=json
+{"ok":true,"effect":"none","dry_run":true,"planned":{"effect":"changed","paths":[]},"data":{"enabled_before":true,"enabled_after":false}, …}
+
+$ obsidian ghostline:toggle state=off format=json
+{"ok":true,"effect":"changed","paths":[],"state_only":true,"data":{"enabled_before":true,"enabled_after":false}, …}
+
+$ obsidian ghostline:toggle
+Turned suggestions on.
+```
+
+Ohne den LLM Endpoint Manager gibt es keinen Endpunkt zu nennen:
+
+```text
+$ obsidian ghostline:endpoint format=json
+{"ok":false,"error":{"code":"not-found","message":"no endpoint: the LLM Endpoint Manager plugin is not installed or not enabled", …}, …}
+```
+
+- **Was `toggle` außer seiner Antwort bewirkt:** Er nennt keine `paths`, weil keine Notiz angefasst wird; er speichert die Einstellungen des Plugins. Beim Ausschalten werden sichtbare Vorschläge in offenen Editoren verworfen. Solange die Vorschläge an sind, schickt das Tippen in einem Editor den Text um den Cursor an den Endpunkt, wie unter [How it works](#how-it-works) beschrieben.
+- **Was `endpoint` tut:** Er fragt den LLM Endpoint Manager auf demselben Weg wie eine Anfrage; Ghostline schickt dabei keinen Notiztext. Lässt sich der in Ghostline gewählte Endpunkt nicht nutzen und springt der automatische ein, sagt die Antwort das (`chosen_skipped`).
+- **Ohne Form an der Kommandozeile:** Übernehmen, nächstes Wort übernehmen, Verwerfen und „Suggest now“ brauchen Editor und Cursor.
+
 ## Configuration
 
 <a href="https://raw.githubusercontent.com/johannes-kaindl/ghostline/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/ghostline/main/docs/images/thumbs/settings.png" width="380" alt="Der Einstellungen-Tab von Ghostline mit den Gruppen Help, Endpoint, Behavior (mit dem Schalter Status bar) und Exclusions"></a><br><sub>Vorschau anklicken für das Bild in voller Größe</sub>
