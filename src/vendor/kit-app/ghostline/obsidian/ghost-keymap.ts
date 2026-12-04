@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.121.0, src/apps/ghostline/obsidian/ghost-keymap.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.122.0, src/apps/ghostline/obsidian/ghost-keymap.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { Prec, type EditorState, type Extension, type TransactionSpec } from "@codemirror/state";
 import { keymap, type EditorView } from "@codemirror/view";
 import { nextWordLength } from "../core/suggestion";

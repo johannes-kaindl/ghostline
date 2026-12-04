@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.121.0, src/apps/ghostline/core/path-choice.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.122.0, src/apps/ghostline/core/path-choice.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { RequestPathSetting } from "./settings";
 import { fimTemplateFor, type FimTemplate } from "./fim-templates";
 
