@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.122.0, src/apps/ghostline/core/fim-templates.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.126.0, src/apps/ghostline/core/fim-templates.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 export interface FimTemplate { family: string; match: RegExp; prefix: string; suffix: string; middle: string; stop: string[] }
 
 /** FIM-Schreibweise je Modellfamilie. Nur gemessene Einträge (Spec § 7.2); Kandidat für die

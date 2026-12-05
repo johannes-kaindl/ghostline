@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.122.0, src/apps/ghostline/core/switch-plan.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.126.0, src/apps/ghostline/core/switch-plan.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Plan für den Ein/Aus-Schalter: was aus dem heutigen Wert und dem gewünschten Wort wird. Rechnet nur, schreibt nichts. */
 export interface SwitchPlan { from: boolean; to: boolean; change: boolean }
 

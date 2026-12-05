@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.122.0, src/apps/ghostline/obsidian/session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.126.0, src/apps/ghostline/obsidian/session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { ViewPlugin, type EditorView, type PluginValue, type ViewUpdate } from "@codemirror/view";
 import type { ClockPort } from "../../../kit-obsidian/clock";
 import type { EndpointConfig } from "../../../kit/endpoint_config";
