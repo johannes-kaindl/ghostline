@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.135.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Einstellungen der Vorschläge. Die Seite baut die Kit-Übersicht (`settings-overview`) aus Bereichen: Fachbereiche „Vorschläge“ und „Ausschlüsse“, dann fest Darstellung (Statusleiste) und Verbindung (Endpunkt und
 // Modell, Anfrageweg). Acht Zeilen: eine Seite mit Abschnitten, keine Unterseiten. K1: die Ausschlussliste ist die Kit-Zeilenliste (ein Muster je Zeile, Hinweis je ungültiger Zeile); K5: Pause und Kontext sind
 // native Zahlenfelder mit Grenzen und Vorgabe (außerhalb der Grenzen speichert Obsidian nichts).

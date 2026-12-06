@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.135.0, src/apps/ghostline/core/settings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/ghostline/core/settings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { sanitizeChoice, type EndpointChoice } from "../../../kit/endpoint-source";
 import { clampIntField, oneOf, validateSettings } from "../../../kit/settings_schema";
 import { sanitizeRequestSettings, type RequestSettings } from "../../../kit/sampling-profiles";

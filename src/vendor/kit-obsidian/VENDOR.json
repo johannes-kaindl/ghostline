@@ -1,7 +1,7 @@
 {
   "source": "obsidian-kit",
-  "version": "0.135.0",
-  "sha": "38a70b4",
+  "version": "0.136.0",
+  "sha": "1d73562",
   "vendored": "settings_walker.ts, endpoint-source.ts, model-picker.ts, request-section.ts, request-session.ts, collapsible.ts, chat-client.ts, chat-transport.ts, shortcuts-bridge.ts, clock.ts, help-setting.ts, folder-suggest.ts, clipboard.ts, secrets.ts, endpoint-secrets.ts, endpoint-list.ts, llm-connection.ts, llm-connection-strings.ts, backend-probe.ts, endpoint-plumbing.ts, embedding-connection.ts, endpoint-status-text.ts, plugin-language.ts, plugin-settings.ts, plugin-api.ts, anthropic-transport.ts, status-bar-item.ts, model-bar.ts, model-bar-strings.ts, setting-body-host.ts, status-indicator.ts, thinking-control.ts, cli-actions.ts, line-list-setting.ts, setting-status.ts, settings-overview.ts",
   "license": "AGPL-3.0-or-later"
 }

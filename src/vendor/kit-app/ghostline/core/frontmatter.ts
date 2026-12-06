@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.135.0, src/apps/ghostline/core/frontmatter.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/ghostline/core/frontmatter.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Eine Frontmatter-Erkennung für Kontext (`context.ts`) und Blockart (`context-type.ts`), damit
  *  beide dieselbe Notiz gleich lesen (Final-Review M6): öffnendes `---` nur in der ersten Zeile,
  *  schließend `---` oder `...`; Leerzeichen und Tabs am Zeilenende sowie ein `\r` (CRLF) sind erlaubt. */
