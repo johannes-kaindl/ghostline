@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-06
+
 ### Changed
 
 - The settings page is now an overview with sections (Suggestions, Exclusions, Appearance, Connection) and a help line on top. The exclusion list is a list of rows you can add to and remove from; pause and context length are number fields. Stored values keep working; no keys change.
