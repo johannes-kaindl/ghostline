@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.126.0, src/apps/ghostline/core/suggestion.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.135.0, src/apps/ghostline/core/suggestion.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 export type Phase = "idle" | "waiting" | "requesting" | "showing";
 export interface SuggestionState { phase: Phase; anchor: number; full: string; consumed: number; requestId: number; streaming: boolean }
 export const INITIAL: SuggestionState = { phase: "idle", anchor: 0, full: "", consumed: 0, requestId: 0, streaming: false };

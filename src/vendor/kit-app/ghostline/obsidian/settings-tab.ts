@@ -1,55 +1,83 @@
-// vendored from obsidian-kit@0.126.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.135.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// Einstellungen der Vorschläge. Die Seite baut die Kit-Übersicht (`settings-overview`) aus Bereichen: Fachbereiche „Vorschläge“ und „Ausschlüsse“, dann fest Darstellung (Statusleiste) und Verbindung (Endpunkt und
+// Modell, Anfrageweg). Acht Zeilen: eine Seite mit Abschnitten, keine Unterseiten. K1: die Ausschlussliste ist die Kit-Zeilenliste (ein Muster je Zeile, Hinweis je ungültiger Zeile); K5: Pause und Kontext sind
+// native Zahlenfelder mit Grenzen und Vorgabe (außerhalb der Grenzen speichert Obsidian nichts).
 import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
 import { getLang, t } from "../../../kit/i18n";
 import { clampInt } from "../../../kit/num";
 import { parsePatterns } from "../../../kit/ignore";
-import { debounced } from "../../../kit/debounce";
-import { realClock } from "../../../kit-obsidian/clock";
-import { helpSettingDefinitionFor } from "../../../kit-obsidian/help-setting";
 import { statusBarSettingDefinition } from "../../../kit-obsidian/status-bar-item";
+import { lineListSettingDefinition } from "../../../kit-obsidian/line-list-setting";
+import { installSettingsOverviewRefresh, settingsOverviewDefinitions, type SettingsArea } from "../../../kit-obsidian/settings-overview";
 import { settingBodyHost } from "../../../kit-obsidian/setting-body-host";
 import type { GhostlineController } from "./controller";
-import { CONTEXT_MAX, CONTEXT_MIN, DELAY_MAX, DELAY_MIN, type RequestPathSetting, type TabAction } from "../core/settings";
+import { CONTEXT_MAX, CONTEXT_MIN, DEFAULT_SETTINGS, DELAY_MAX, DELAY_MIN, type RequestPathSetting, type TabAction } from "../core/settings";
 
-type ItemDef = { name?: string; desc?: string; control?: { type: "toggle" | "number"; key: string; min?: number }; render?: (s: Setting) => void | (() => void) };
-type GroupDef = { type: "group"; heading: string; items: ItemDef[] };
+/** Die zwei Zahlenfelder, die der Tab im Feld hält (Pause vor einem Vorschlag, Kontext vor dem Cursor). */
+const NUMBER_KEYS = { delayMs: [DELAY_MIN, DELAY_MAX], contextChars: [CONTEXT_MIN, CONTEXT_MAX] } as const;
+type NumberKey = keyof typeof NUMBER_KEYS;
+const isNumberKey = (key: string): key is NumberKey => key in NUMBER_KEYS;
 
-/** Beschreibung der Ausschlussliste; nennt die Zeilen, die als Muster ungültig sind. */
-export function excludeDescription(patterns: string): string {
-  const invalid = parsePatterns(patterns).invalid;
-  return invalid.length > 0 ? `${t("set.excludeDesc")} ${t("set.excludeInvalid", invalid.join(", "))}` : t("set.excludeDesc");
+/** Ein ungültiges Muster der Ausschlussliste (die Zeile wird beim Auswerten ignoriert): der Hinweis unter dem Feld. */
+export function excludeProblem(entry: string): string | null {
+  return parsePatterns(entry).invalid.length > 0 ? t("set.excludeInvalid") : null;
 }
 
 export class GhostlineSettingTab extends PluginSettingTab {
-  /** Ausstehende Muster-Speicherung; `hide()` und das Verwerfen der Zeile führen sie sofort aus. */
-  private readonly patternSave = debounced(() => { void this.ctl.saveSettings(); }, 400, realClock);
-
   constructor(app: App, private readonly ctl: GhostlineController) {
     super(app, ctl.plugin);
+    installSettingsOverviewRefresh(this, () => this.areas());
   }
 
-  hide(): void { this.patternSave.flush(); this.ctl.llm.hideSettings(); }
+  hide(): void { this.ctl.llm.hideSettings(); }
+
+  /** Die Zeilen nach Bereichen: Fachbereiche (eigene Namen), dann Darstellung und Verbindung (feste Namen und Texte aus dem Kit). */
+  private areas(): SettingsArea[] {
+    return [
+      {
+        kind: "fach", name: t("set.areaSuggestions"), desc: t("set.areaSuggestionsDesc"),
+        items: [
+          { name: t("set.enabled"), desc: t("set.enabledDesc"), control: { type: "toggle", key: "enabled" } },
+          { name: t("set.tab"), desc: t("set.tabDesc"), render: (s) => { this.renderDropdown<TabAction>(s, ["accept-all", "accept-word", "none"], "set.tab", () => this.ctl.settings.tabAction, (v) => { this.ctl.settings.tabAction = v; }); } },
+          { name: t("set.delay"), desc: t("set.delayDesc", String(DELAY_MIN), String(DELAY_MAX)), control: { type: "number", key: "delayMs", min: DELAY_MIN, max: DELAY_MAX, step: 1, defaultValue: DEFAULT_SETTINGS.delayMs } },
+          { name: t("set.context"), desc: t("set.contextDesc", String(CONTEXT_MIN), String(CONTEXT_MAX)), control: { type: "number", key: "contextChars", min: CONTEXT_MIN, max: CONTEXT_MAX, step: 1, defaultValue: DEFAULT_SETTINGS.contextChars } },
+        ],
+      },
+      {
+        kind: "fach", name: t("set.groupExclusions"), desc: t("set.areaExclusionsDesc"),
+        items: [
+          lineListSettingDefinition({
+            name: t("set.exclude"),
+            desc: t("set.excludeDesc"),
+            value: () => this.ctl.settings.excludePatterns,
+            validate: excludeProblem,
+            lang: getLang(),
+            onChange: async (text) => { this.ctl.settings.excludePatterns = text; await this.ctl.saveSettings(); },
+          }),
+        ],
+      },
+      {
+        kind: "appearance",
+        items: [
+          statusBarSettingDefinition({
+            value: this.ctl.settings.showStatusBar,
+            strings: { lang: getLang() },
+            onChange: (v) => { this.ctl.setStatusBarVisible(v); },
+          }),
+        ],
+      },
+      {
+        kind: "connection",
+        items: [
+          { name: t("set.endpoint"), render: (s) => { this.ctl.llm.renderSettings(settingBodyHost(s), { lang: getLang() }); } },
+          { name: t("set.path"), desc: t("set.pathDesc"), render: (s) => { this.renderDropdown<RequestPathSetting>(s, ["auto", "chat", "fim"], "set.path", () => this.ctl.settings.requestPath, (v) => { this.ctl.settings.requestPath = v; }); } },
+        ],
+      },
+    ];
+  }
 
   getSettingDefinitions(): SettingDefinitionItem[] {
-    const statusRow = statusBarSettingDefinition({
-      value: this.ctl.settings.showStatusBar,
-      strings: { lang: getLang() },
-      onChange: (v) => { this.ctl.setStatusBarVisible(v); },
-    }) as ItemDef;
-    const groups: GroupDef[] = [
-      { type: "group", heading: t("set.groupEndpoint"), items: [{ name: t("set.endpoint"), render: (s) => { this.ctl.llm.renderSettings(settingBodyHost(s), { lang: getLang() }); } }] },
-      { type: "group", heading: t("set.groupBehavior"), items: [
-        { name: t("set.enabled"), desc: t("set.enabledDesc"), control: { type: "toggle", key: "enabled" } },
-        statusRow,
-        { name: t("set.tab"), desc: t("set.tabDesc"), render: (s) => { this.renderDropdown<TabAction>(s, ["accept-all", "accept-word", "none"], "set.tab", () => this.ctl.settings.tabAction, (v) => { this.ctl.settings.tabAction = v; }); } },
-        { name: t("set.path"), desc: t("set.pathDesc"), render: (s) => { this.renderDropdown<RequestPathSetting>(s, ["auto", "chat", "fim"], "set.path", () => this.ctl.settings.requestPath, (v) => { this.ctl.settings.requestPath = v; }); } },
-        { name: t("set.delay"), desc: t("set.delayDesc", String(DELAY_MIN), String(DELAY_MAX)), render: (s) => { this.renderNumber(s, "delayMs", DELAY_MIN, DELAY_MAX); } },
-        { name: t("set.context"), desc: t("set.contextDesc", String(CONTEXT_MIN), String(CONTEXT_MAX)), render: (s) => { this.renderNumber(s, "contextChars", CONTEXT_MIN, CONTEXT_MAX); } },
-      ] },
-      { type: "group", heading: t("set.groupExclusions"), items: [{ name: t("set.exclude"), desc: t("set.excludeDesc"), render: (s) => this.renderExclusions(s) }] },
-    ];
-    const help = helpSettingDefinitionFor({ repo: "ghostline", lang: getLang() });
-    return [help, ...(groups as unknown as SettingDefinitionItem[])];
+    return settingsOverviewDefinitions({ help: { repo: "ghostline" }, areas: this.areas(), lang: getLang() });
   }
 
   private renderDropdown<T extends string>(s: Setting, values: readonly T[], keyPrefix: string, get: () => T, set: (v: T) => void): void {
@@ -60,43 +88,19 @@ export class GhostlineSettingTab extends PluginSettingTab {
     });
   }
 
-  /** Gibt den Abbau der Zeile zurück: verwirft der Host sie, wird eine ausstehende Änderung vorher gespeichert. */
-  private renderExclusions(s: Setting): () => void {
-    s.setDesc(excludeDescription(this.ctl.settings.excludePatterns));
-    s.addTextArea((ta) => {
-      ta.setValue(this.ctl.settings.excludePatterns);
-      ta.inputEl.rows = 5;
-      // Speichern beim Tippen (entprellt) und beim Verlassen; der Tab wird NICHT neu gebaut,
-      // sonst ginge ein Klick auf das nächste Feld verloren. Nur die Beschreibung ändert sich.
-      ta.inputEl.addEventListener("input", () => {
-        this.ctl.settings.excludePatterns = ta.getValue();
-        s.setDesc(excludeDescription(ta.getValue()));
-        this.patternSave.schedule();
-      });
-      ta.inputEl.addEventListener("change", () => { this.patternSave.flush(); });
-    });
-    return () => { this.patternSave.flush(); };
-  }
-
-  private renderNumber(s: Setting, key: "delayMs" | "contextChars", min: number, max: number): void {
-    s.addText((tx) => {
-      tx.setValue(String(this.ctl.settings[key]));
-      tx.inputEl.inputMode = "numeric";
-      // Übernommen wird beim Bestätigen (change), nicht je Tastendruck; danach zeigt das Feld den geklemmten Wert.
-      tx.inputEl.addEventListener("change", () => {
-        // Geklemmt wird erst beim Übernehmen; Unbrauchbares (leer, Text) fällt auf den alten Wert.
-        const n = clampInt(tx.getValue(), min, max, NaN);
-        if (Number.isFinite(n)) { this.ctl.settings[key] = n; void this.ctl.saveSettings(); }
-        tx.setValue(String(this.ctl.settings[key]));
-      });
-    });
-  }
-
   getControlValue(key: string): string | number | boolean | undefined {
-    return key === "enabled" ? this.ctl.settings.enabled : undefined;
+    if (key === "enabled") return this.ctl.settings.enabled;
+    return isNumberKey(key) ? this.ctl.settings[key] : undefined;
   }
 
   setControlValue(key: string, value: unknown): void {
-    if (key === "enabled") void this.ctl.setEnabled(Boolean(value));
+    if (key === "enabled") { void this.ctl.setEnabled(Boolean(value)); return; }
+    if (!isNumberKey(key)) return;
+    // Obsidian speichert außerhalb der Grenzen nichts; der Wert wird trotzdem geklemmt, Unbrauchbares (leer, Text) lässt den alten stehen.
+    const [min, max] = NUMBER_KEYS[key];
+    const n = typeof value === "number" || typeof value === "string" ? clampInt(value, min, max, NaN) : NaN;
+    if (!Number.isFinite(n)) return;
+    this.ctl.settings[key] = n;
+    void this.ctl.saveSettings();
   }
 }

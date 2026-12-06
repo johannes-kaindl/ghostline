@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.126.0, src/apps/ghostline/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.135.0, src/apps/ghostline/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von Ghostline (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile trägt das Kit (`helpSettingDefinitionFor`). */
 export const GHOSTLINE_STRINGS_EN: Record<string, string> = {
   "plugin.name": "Ghostline",
@@ -22,9 +22,10 @@ export const GHOSTLINE_STRINGS_EN: Record<string, string> = {
   "cmd.dismiss": "Dismiss suggestion",
   "cmd.requestNow": "Suggest now",
   "cmd.toggle": "Turn suggestions on or off",
-  "set.groupEndpoint": "Endpoint",
-  "set.groupBehavior": "Behavior",
+  "set.areaSuggestions": "Suggestions",
+  "set.areaSuggestionsDesc": "When and how a ghost-text suggestion appears",
   "set.groupExclusions": "Exclusions",
+  "set.areaExclusionsDesc": "Notes that never get suggestions",
   "set.endpoint": "Endpoint and model",
   "set.enabled": "Suggestions",
   "set.enabledDesc": "Show ghost-text suggestions while you write. The status bar item switches this too.",
@@ -44,7 +45,7 @@ export const GHOSTLINE_STRINGS_EN: Record<string, string> = {
   "set.contextDesc": "Characters of the note before the cursor that go to the model ({0}–{1}). Fewer is faster.",
   "set.exclude": "Excluded notes",
   "set.excludeDesc": "One pattern per line, written like .gitignore. Example: Clippings/ excludes that folder. To allow only one folder: * then !Notes/** on the next line. A note with ghostline: false in its properties is always excluded.",
-  "set.excludeInvalid": "Ignored lines: {0}",
+  "set.excludeInvalid": "Ignored: not a valid pattern",
   // request.* übernommen aus lingotuner/src/i18n/strings.ts, 2026-10-03
   "request.thinkingLevel": "Thinking level",
   "request.level.off": "off",
@@ -75,9 +76,10 @@ export const GHOSTLINE_STRINGS_DE: Record<string, string> = {
   "cmd.dismiss": "Vorschlag verwerfen",
   "cmd.requestNow": "Jetzt vorschlagen",
   "cmd.toggle": "Vorschläge ein- oder ausschalten",
-  "set.groupEndpoint": "Endpunkt",
-  "set.groupBehavior": "Verhalten",
+  "set.areaSuggestions": "Vorschläge",
+  "set.areaSuggestionsDesc": "Wann und wie ein Geistertext-Vorschlag erscheint",
   "set.groupExclusions": "Ausschlüsse",
+  "set.areaExclusionsDesc": "Notizen, für die es nie Vorschläge gibt",
   "set.endpoint": "Endpunkt und Modell",
   "set.enabled": "Vorschläge",
   "set.enabledDesc": "Zeigt Geistertext-Vorschläge beim Schreiben. Das Element in der Statusleiste schaltet das ebenfalls.",
@@ -97,7 +99,7 @@ export const GHOSTLINE_STRINGS_DE: Record<string, string> = {
   "set.contextDesc": "Zeichen der Notiz vor dem Cursor, die an das Modell gehen ({0}–{1}). Weniger ist schneller.",
   "set.exclude": "Ausgeschlossene Notizen",
   "set.excludeDesc": "Ein Muster pro Zeile, geschrieben wie .gitignore. Beispiel: Clippings/ schließt diesen Ordner aus. Nur einen Ordner erlauben: * und in der nächsten Zeile !Notes/**. Eine Notiz mit ghostline: false in den Eigenschaften ist immer ausgeschlossen.",
-  "set.excludeInvalid": "Ignorierte Zeilen: {0}",
+  "set.excludeInvalid": "Wird ignoriert: kein gültiges Muster",
   // request.* übernommen aus lingotuner/src/i18n/strings.ts, 2026-10-03
   "request.thinkingLevel": "Denkstufe",
   "request.level.off": "aus",

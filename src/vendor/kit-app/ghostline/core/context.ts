@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.126.0, src/apps/ghostline/core/context.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.135.0, src/apps/ghostline/core/context.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { frontmatterEnd } from "./frontmatter";
 import { EMAIL_REDACT_RULE, SECRET_REDACT_RULES, redactText } from "../../../kit/redact";
 
