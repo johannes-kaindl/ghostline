@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/ghostline/obsidian/paths.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/ghostline/obsidian/paths.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { ChatTiming } from "../../../kit-obsidian/chat-client";
 import type { EndpointConfig } from "../../../kit/endpoint_config";
 import { resolveRequestParams, type BackendId, type FamilyId, type RequestSettings, type ResponseFacts } from "../../../kit/sampling-profiles";

@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- An open settings tab now reflects the **Suggestions** switch when it is changed by a command, the status bar or the command line.
+- The API key field of an endpoint row is wide enough to show its placeholder in full.
+
 ## [0.8.0] — 2026-12-06
 
 ### Changed

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/ghostline/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/ghostline/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Ghostline als App im Kit: Inline-Ghost-Text-Vervollständigung der aktuellen Zeile mit einem lokalen LLM; Tab übernimmt den Vorschlag.
  *  Das Plugin im Repo trägt nur Manifest, `main.ts` (Klasse `extends Plugin`, ruft `mountGhostline`) und `styles.css` (`GHOSTLINE_CSS` und die Kit-Bausteine).
  *  Kein Export über das Haupt-Barrel; vendort wird `src/apps/ghostline/` über `tools/kit-sync` nach `src/vendor/kit-app/ghostline/`. */

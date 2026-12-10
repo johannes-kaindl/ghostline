@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/ghostline/obsidian/ghost-field.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/ghostline/obsidian/ghost-field.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { Annotation, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, WidgetType } from "@codemirror/view";
 import { typeThrough } from "../core/suggestion";

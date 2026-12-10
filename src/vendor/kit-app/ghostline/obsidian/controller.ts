@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { MarkdownView, editorInfoField, type App, type Editor, type Plugin } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { getLang, t } from "../../../kit/i18n";
@@ -22,6 +22,7 @@ import { createFimPath, type CompletionPath } from "./paths";
 import { ghostViewPlugin, sessionOf, type SessionDeps, type Target } from "./session";
 import { StatusItem, type StatusState } from "./status-item";
 import { applyStatus, noEndpointPatch } from "./status-model";
+import { refreshSettingsTab } from "../../../kit-obsidian/settings_walker";
 import { GhostlineSettingTab } from "./settings-tab";
 
 function viewOf(editor: Editor): EditorView | null {
@@ -31,6 +32,7 @@ function viewOf(editor: Editor): EditorView | null {
 
 /** Zustand und Abläufe von Ghostline (früher die Plugin-Klasse). `start()` läuft in `onload` über `mountGhostline`. */
 export class GhostlineController {
+  private settingTab: GhostlineSettingTab | null = null;
   settings: GhostlineSettings = DEFAULT_SETTINGS;
   /** Die LLM-Anbindung (nur über den LLM Endpoint Manager): Auflösung, Parameter, Client, Prüfung der Antwort, Settings-Abschnitte. */
   llm!: LlmConnection;
@@ -140,7 +142,8 @@ export class GhostlineController {
     editorCmd("request-now", t("cmd.requestNow"), (v) => { sessionOf(v)?.requestNow(); return true; });
     this.plugin.addCommand({ id: "toggle", name: t("cmd.toggle"), callback: () => { void this.toggleEnabled(); } });
 
-    this.plugin.addSettingTab(new GhostlineSettingTab(this.app, this));
+    this.settingTab = new GhostlineSettingTab(this.app, this);
+    this.plugin.addSettingTab(this.settingTab);
 
     // Der Cache merkt sich auch `false`, solange die Metadaten einer Notiz noch nicht geladen sind.
     this.plugin.registerEvent(this.app.metadataCache.on("changed", () => this.exclusions.invalidate()));
@@ -196,11 +199,13 @@ export class GhostlineController {
   private async toggleEnabled(): Promise<void> { await this.setEnabled(!this.settings.enabled); }
 
   /** Einziger Schreibweg für „an/aus“ (Befehl, Statusleiste, Settings-Schalter): speichert,
-   *  zeichnet die Statusleiste neu und räumt beim Ausschalten sichtbare Vorschläge. */
-  async setEnabled(enabled: boolean): Promise<void> {
+   *  zeichnet die Statusleiste neu und räumt beim Ausschalten sichtbare Vorschläge. Kommt der Aufruf nicht vom Schalter
+   *  im Einstellungs-Tab, zeichnet auch der neu: sonst zeigt ein offener Tab den alten Stand. */
+  async setEnabled(enabled: boolean, fromSettingsTab = false): Promise<void> {
     this.settings.enabled = enabled;
     await this.saveSettings();
     this.setStatus({});
+    if (!fromSettingsTab && this.settingTab) refreshSettingsTab(this.settingTab);
     if (!this.settings.enabled) {
       this.app.workspace.iterateAllLeaves((leaf) => {
         if (leaf.view instanceof MarkdownView) { const v = viewOf(leaf.view.editor); if (v) sessionOf(v)?.dismiss(); }

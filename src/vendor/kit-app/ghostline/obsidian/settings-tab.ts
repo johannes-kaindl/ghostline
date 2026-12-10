@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Einstellungen der Vorschläge. Die Seite baut die Kit-Übersicht (`settings-overview`) aus Bereichen: Fachbereiche „Vorschläge“ und „Ausschlüsse“, dann fest Darstellung (Statusleiste) und Verbindung (Endpunkt und
 // Modell, Anfrageweg). Acht Zeilen: eine Seite mit Abschnitten, keine Unterseiten. K1: die Ausschlussliste ist die Kit-Zeilenliste (ein Muster je Zeile, Hinweis je ungültiger Zeile); K5: Pause und Kontext sind
 // native Zahlenfelder mit Grenzen und Vorgabe (außerhalb der Grenzen speichert Obsidian nichts).
@@ -94,7 +94,7 @@ export class GhostlineSettingTab extends PluginSettingTab {
   }
 
   setControlValue(key: string, value: unknown): void {
-    if (key === "enabled") { void this.ctl.setEnabled(Boolean(value)); return; }
+    if (key === "enabled") { void this.ctl.setEnabled(Boolean(value), true); return; }
     if (!isNumberKey(key)) return;
     // Obsidian speichert außerhalb der Grenzen nichts; der Wert wird trotzdem geklemmt, Unbrauchbares (leer, Text) lässt den alten stehen.
     const [min, max] = NUMBER_KEYS[key];

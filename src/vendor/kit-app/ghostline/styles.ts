@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/ghostline/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/ghostline/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Eigene Regeln von Ghostline (nur Theme-Variablen, UI-STANDARD §3). Das Plugin kopiert den Text in seine `styles.css`, vor die Kit-Bausteine. */
 export const GHOSTLINE_CSS = `
 .ghostline-ghost { color: var(--text-faint); pointer-events: none; white-space: pre; }
