@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-10
+
 ### Fixed
 
 - An open settings tab now reflects the **Suggestions** switch when it is changed by a command, the status bar or the command line.
