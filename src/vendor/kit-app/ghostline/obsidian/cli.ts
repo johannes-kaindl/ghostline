@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/ghostline/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Die Befehle von Ghostline am Obsidian-CLI (Vertrag: code-kit `cli-contract`, Anmeldung: obsidian-kit `cli-actions`). Jede Aktion übersetzt nur: Der
  *  Schalter läuft über `setEnabled` wie Befehl, Statusleiste und Einstellungen, die Auflösung ist dieselbe wie vor jeder Anfrage. Die Texte sind Englisch
  *  und laufen nicht über die Sprachtexte des Plugins. Was am Vorschlag selbst hängt (annehmen, verwerfen, jetzt vorschlagen), braucht Editor und Cursor und
@@ -9,6 +9,7 @@ import { findEndpointManager } from "../../../kit-obsidian/endpoint-source";
 import type { EndpointSourceResult } from "../../../kit/endpoint-source";
 import { CliActionError, cliStateText, type CliOutcome } from "../../../kit/cli-contract";
 import { parsePatterns } from "../../../kit/ignore";
+import { visibleLine } from "../../../kit/visible-line";
 import { planSwitch, type SwitchPlan } from "../core/switch-plan";
 import type { GhostlineController } from "./controller";
 
@@ -73,7 +74,7 @@ const onOff = (on: boolean): string => (on ? "on" : "off");
 
 function switchPlanOf(host: GhostlineController, call: CliCall): SwitchPlan {
   const plan = planSwitch(host.settings.enabled, call.values.state);
-  if (plan === null) throw new CliActionError("usage", `state "${(call.values.state ?? "").slice(0, 40)}" is not on or off`, "Give state=on or state=off, or leave state out to flip the switch.");
+  if (plan === null) throw new CliActionError("usage", `state "${visibleLine(call.values.state ?? "", 40, { ellipsis: true })}" is not on or off`, "Give state=on or state=off, or leave state out to flip the switch.");
   return plan;
 }
 

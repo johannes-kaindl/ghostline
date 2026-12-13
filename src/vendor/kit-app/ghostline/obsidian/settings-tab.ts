@@ -1,10 +1,10 @@
-// vendored from obsidian-kit@0.145.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Einstellungen der Vorschläge. Die Seite baut die Kit-Übersicht (`settings-overview`) aus Bereichen: Fachbereiche „Vorschläge“ und „Ausschlüsse“, dann fest Darstellung (Statusleiste) und Verbindung (Endpunkt und
 // Modell, Anfrageweg). Acht Zeilen: eine Seite mit Abschnitten, keine Unterseiten. K1: die Ausschlussliste ist die Kit-Zeilenliste (ein Muster je Zeile, Hinweis je ungültiger Zeile); K5: Pause und Kontext sind
 // native Zahlenfelder mit Grenzen und Vorgabe (außerhalb der Grenzen speichert Obsidian nichts).
 import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
 import { getLang, t } from "../../../kit/i18n";
-import { clampInt } from "../../../kit/num";
+import { clampInt, parseNumeric } from "../../../kit/num";
 import { parsePatterns } from "../../../kit/ignore";
 import { statusBarSettingDefinition } from "../../../kit-obsidian/status-bar-item";
 import { lineListSettingDefinition } from "../../../kit-obsidian/line-list-setting";
@@ -98,9 +98,9 @@ export class GhostlineSettingTab extends PluginSettingTab {
     if (!isNumberKey(key)) return;
     // Obsidian speichert außerhalb der Grenzen nichts; der Wert wird trotzdem geklemmt, Unbrauchbares (leer, Text) lässt den alten stehen.
     const [min, max] = NUMBER_KEYS[key];
-    const n = typeof value === "number" || typeof value === "string" ? clampInt(value, min, max, NaN) : NaN;
-    if (!Number.isFinite(n)) return;
-    this.ctl.settings[key] = n;
+    const n = parseNumeric(value);
+    if (n === null) return;
+    this.ctl.settings[key] = clampInt(n, min, max, this.ctl.settings[key]);
     void this.ctl.saveSettings();
   }
 }

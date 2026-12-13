@@ -1,17 +1,19 @@
-// vendored from obsidian-kit@0.145.0, src/apps/ghostline/obsidian/fim-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/fim-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** FIM-Anfrage gegen `/v1/completions` mit Roh-Prompt — eigener schmaler Client der App
  *  (Entscheidung Master 2026-10-03, n=1; Kit-Kandidat ab dem zweiten Konsumenten).
  *  Aus dem Kit genutzt (nicht kopiert): `SseTransport` und `ChatTiming`
  *  (obsidian-kit `obsidian/chat-client`), `ClockPort` (`obsidian/clock`), `authHeaders`
  *  (code-kit `pure/endpoint_config`), `normalizeEndpoint` (code-kit `pure/endpoint`).
- *  Eigen: Body-Form, `choices[0].text` (`../core/completion-sse`), Fehlerabbildung. */
+ *  Stream-Zeilen mit `choices[0].text`: `parseCompletionSSE`
+ *  (code-kit `pure/sse`). Eigen: Body-Form, Fehlerabbildung. */
 import { errorMessage } from "../../../kit/error-message";
 import type { ChatTiming, SseTransport } from "../../../kit-obsidian/chat-client";
 import type { ClockPort } from "../../../kit-obsidian/clock";
 import { authHeaders, type EndpointConfig } from "../../../kit/endpoint_config";
 import { normalizeEndpoint } from "../../../kit/endpoint";
 import { errorMessageFromText } from "../../../kit/error_body";
-import { parseCompletionSSE } from "../core/completion-sse";
+import { parseCompletionSSE } from "../../../kit/sse";
+import { visibleLine } from "../../../kit/visible-line";
 
 export interface FimRequest {
   endpoint: EndpointConfig; model: string; prompt: string;
@@ -23,13 +25,9 @@ export type FimResult =
 
 const RESERVED = new Set(["model", "prompt", "stream", "stop"]);
 
-function oneLine(raw: string): string {
-  return raw.replace(/\s+/g, " ").trim().slice(0, 200);
-}
-
 /** Servermeldung für einen Fehlerkörper: Envelope, sonst einzeiliger Rohtext, sonst nur der Status. */
 function httpDetail(status: number, raw: string, bodyMayBeSuccess = false): string {
-  const msg = errorMessageFromText(raw, { bodyMayBeSuccess }) ?? oneLine(raw);
+  const msg = errorMessageFromText(raw, { bodyMayBeSuccess }) ?? visibleLine(raw, 200, { ellipsis: true });
   return msg === "" ? `HTTP ${status}` : `HTTP ${status}: ${msg}`;
 }
 

@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.145.0"
+      "ref": "0.152.0"
     },
     "code-kit": {
-      "ref": "0.120.0"
+      "ref": "0.124.0"
     }
   },
   "targets": [
@@ -44,7 +44,9 @@
         "num",
         "cli-contract",
         "text-clip",
-        "split-list"
+        "split-list",
+        "visible-line",
+        "llm-answer"
       ]
     },
     {
@@ -62,7 +64,8 @@
       "modules": [
         "endpoint-source",
         "endpoint-secret-hook",
-        "override-guard"
+        "override-guard",
+        "unknown-overrides"
       ],
       "rewrite": [
         [
@@ -142,10 +145,7 @@
       "from": "src/testing",
       "modules": [
         "kit-css",
-        {
-          "name": "linear-probe",
-          "ref": "0.139.0"
-        },
+        "linear-probe",
         "obsidian-mock"
       ]
     },
