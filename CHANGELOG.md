@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.2] — 2026-12-13
+
 ### Fixed
 
 - Server error texts and refused state= values are shown as one clean line with a cut mark; number settings no longer accept input with trailing text.
