@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.152.0"
+      "ref": "0.159.2"
     },
     "code-kit": {
-      "ref": "0.124.0"
+      "ref": "0.129.2"
     }
   },
   "targets": [
@@ -46,7 +46,23 @@
         "text-clip",
         "split-list",
         "visible-line",
-        "llm-answer"
+        "llm-answer",
+        "clip-context",
+        "code-spans",
+        "completion-clean",
+        "critic-markup",
+        "critic-review",
+        "filename-template",
+        "fold-case",
+        "frontmatter-field",
+        "iso-date",
+        "list-summary",
+        "loopback",
+        "machine-read",
+        "string-list",
+        "text-anchor",
+        "validate-input",
+        "word-diff"
       ]
     },
     {
@@ -65,7 +81,11 @@
         "endpoint-source",
         "endpoint-secret-hook",
         "override-guard",
-        "unknown-overrides"
+        "unknown-overrides",
+        "ghost-text",
+        "output-target",
+        "shared-settings",
+        "vault-path"
       ],
       "rewrite": [
         [
@@ -122,7 +142,10 @@
         "cli-actions",
         "line-list-setting",
         "setting-status",
-        "settings-overview"
+        "settings-overview",
+        "completion-client",
+        "ghost-text",
+        "shared-settings"
       ],
       "rewrite": [
         [

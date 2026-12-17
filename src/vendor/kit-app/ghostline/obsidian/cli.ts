@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/ghostline/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Die Befehle von Ghostline am Obsidian-CLI (Vertrag: code-kit `cli-contract`, Anmeldung: obsidian-kit `cli-actions`). Jede Aktion übersetzt nur: Der
  *  Schalter läuft über `setEnabled` wie Befehl, Statusleiste und Einstellungen, die Auflösung ist dieselbe wie vor jeder Anfrage. Die Texte sind Englisch
  *  und laufen nicht über die Sprachtexte des Plugins. Was am Vorschlag selbst hängt (annehmen, verwerfen, jetzt vorschlagen), braucht Editor und Cursor und
@@ -6,20 +6,12 @@
 import type { Plugin } from "obsidian";
 import { registerCliActions, type CliAction, type CliCall, type CliRegistration } from "../../../kit-obsidian/cli-actions";
 import { findEndpointManager } from "../../../kit-obsidian/endpoint-source";
-import type { EndpointSourceResult } from "../../../kit/endpoint-source";
+import { endpointErrorSentence, type EndpointSourceResult } from "../../../kit/endpoint-source";
 import { CliActionError, cliStateText, type CliOutcome } from "../../../kit/cli-contract";
 import { parsePatterns } from "../../../kit/ignore";
 import { visibleLine } from "../../../kit/visible-line";
 import { planSwitch, type SwitchPlan } from "../core/switch-plan";
 import type { GhostlineController } from "./controller";
-
-/** Gründe des Managers, die eine Antwort nennen darf. Der Manager ist ein fremdes Plugin: Ein anderes Wort von dort wird nicht wiederholt. */
-const REASONS: Readonly<Record<string, string>> = {
-  "no-endpoint": "it offers no endpoint for chat",
-  "not-found": "the chosen endpoint does not exist any more",
-  disabled: "the chosen endpoint is switched off",
-  "secret-missing": "the key of the chosen endpoint is missing in the keychain",
-};
 
 const MANAGER_HINT = "Ghostline takes its endpoint only from the LLM Endpoint Manager plugin.";
 
@@ -30,8 +22,10 @@ function noTarget(host: GhostlineController, source: EndpointSourceResult | null
   }
   if (source === null || source.reason === "unreachable") return new CliActionError("failed", "the LLM Endpoint Manager did not answer", MANAGER_HINT);
   if (source.config) return new CliActionError("not-found", "no endpoint: the endpoint has no model, neither chosen in Ghostline nor as its default", MANAGER_HINT);
-  const reason = source.reason !== undefined && Object.prototype.hasOwnProperty.call(REASONS, source.reason) ? source.reason : "no-endpoint";
-  return new CliActionError("not-found", `no endpoint: ${REASONS[reason]} (${reason})`, MANAGER_HINT);
+  // Der Manager ist ein fremdes Plugin: ein unbekanntes Wort von dort wird nicht wiederholt, der Satz kommt aus dem Kit.
+  const known = endpointErrorSentence(source.reason);
+  const reason = known === undefined ? "no-endpoint" : source.reason;
+  return new CliActionError("not-found", `no endpoint: ${known ?? endpointErrorSentence("no-endpoint")} (${reason})`, MANAGER_HINT);
 }
 
 /** Der Name, den der Manager dem Endpunkt gibt. Nur das Namensfeld: der Eintrag trägt auch die Adresse. */
@@ -50,7 +44,7 @@ async function endpoint(host: GhostlineController): Promise<CliOutcome> {
   const name = endpointName(host, id);
   const model = cliStateText(target.model);
   // Eine Wahl, die der Manager nicht liefern konnte, fällt auf „Automatisch“ zurück: das gehört in die Antwort.
-  const skipped = source?.reason !== undefined && Object.prototype.hasOwnProperty.call(REASONS, source.reason) ? source.reason : undefined;
+  const skipped = endpointErrorSentence(source?.reason) === undefined ? undefined : source?.reason;
   const where = name ?? id ?? "an endpoint without an id";
   return {
     summary: `The next suggestion request would go to ${where} with model ${model}.`,
@@ -59,7 +53,7 @@ async function endpoint(host: GhostlineController): Promise<CliOutcome> {
       ...(id === undefined ? [] : [`endpoint id: ${id}`]),
       `family: ${target.family ?? "unknown"}`,
       `backend: ${target.backend}`,
-      ...(skipped === undefined ? [] : [`the endpoint chosen in Ghostline was skipped, the automatic one is used: ${REASONS[skipped]} (${skipped})`]),
+      ...(skipped === undefined ? [] : [`the endpoint chosen in Ghostline was skipped, the automatic one is used: ${endpointErrorSentence(skipped)} (${skipped})`]),
     ],
     data: {
       ...(id === undefined ? {} : { endpoint_id: cliStateText(id) }),

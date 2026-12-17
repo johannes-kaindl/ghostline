@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/ghostline/obsidian/session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { ViewPlugin, type EditorView, type PluginValue, type ViewUpdate } from "@codemirror/view";
 import type { ClockPort } from "../../../kit-obsidian/clock";
 import type { EndpointConfig } from "../../../kit/endpoint_config";
@@ -8,13 +8,13 @@ import { errorMessage } from "../../../kit/error-message";
 import { blockKindAt } from "../core/context-type";
 import { buildContext } from "../core/context";
 import { choosePath } from "../core/path-choice";
-import { cleanCompletion } from "../core/postprocess";
+import { cleanCompletion } from "../../../kit/completion-clean";
+import { CURSOR_MARK } from "../core/prompt";
 import { AFTER_CHARS, EMPTY_WARN_AFTER, ERROR_PAUSE_MS, REQUEST_DEADLINE_MS, type GhostlineSettings } from "../core/settings";
 import { INITIAL, step, visible, type Effect, type SuggestionEvent, type SuggestionState } from "../core/suggestion";
 import { shouldTrigger } from "../core/trigger";
 import type { FimTemplate } from "../core/fim-templates";
-import { ghostField, ghostOwn, setGhost } from "./ghost-field";
-import { acceptSpec } from "./ghost-keymap";
+import { acceptSpec, ghostField, ghostOwn, setGhost } from "./ghost";
 import { STOP, completeParams, type CompletionPath } from "./paths";
 
 export interface Target { endpoint: EndpointConfig; model: string; family: FamilyId | null; backend: BackendId }
@@ -202,7 +202,7 @@ export class GhostSession implements PluginValue {
         ctx, endpoint: target.endpoint, model: target.model, params, signal: mine.signal, family: target.family,
         onText: (raw) => {
           if (mine.signal.aborted || stale()) return;
-          this.dispatch({ type: "text", requestId, text: cleanCompletion(raw, ctx.before, ctx.after, false) });
+          this.dispatch({ type: "text", requestId, text: cleanCompletion(raw, ctx.before, ctx.after, false, { cursorMark: CURSOR_MARK }) });
           this.paint(requestId);
         },
       });
@@ -216,7 +216,7 @@ export class GhostSession implements PluginValue {
           : { error: kind === "timeout" ? t("status.timeout") : t("status.unreachable", res.ok ? "" : res.detail) });
         return;
       }
-      const text = cleanCompletion(res.raw, ctx.before, ctx.after, true);
+      const text = cleanCompletion(res.raw, ctx.before, ctx.after, true, { cursorMark: CURSOR_MARK });
       this.deps.health.empty = res.raw.trim() === "" ? this.deps.health.empty + 1 : 0;
       const firstMs = res.timing.firstChunkAt !== undefined ? res.timing.firstChunkAt - res.timing.startedAt : undefined;
       this.result();

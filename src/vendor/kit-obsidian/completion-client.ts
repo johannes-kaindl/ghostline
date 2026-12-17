@@ -1,25 +1,32 @@
-// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/fim-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
-/** FIM-Anfrage gegen `/v1/completions` mit Roh-Prompt — eigener schmaler Client der App
- *  (Entscheidung Master 2026-10-03, n=1; Kit-Kandidat ab dem zweiten Konsumenten).
- *  Aus dem Kit genutzt (nicht kopiert): `SseTransport` und `ChatTiming`
- *  (obsidian-kit `obsidian/chat-client`), `ClockPort` (`obsidian/clock`), `authHeaders`
- *  (code-kit `pure/endpoint_config`), `normalizeEndpoint` (code-kit `pure/endpoint`).
- *  Stream-Zeilen mit `choices[0].text`: `parseCompletionSSE`
- *  (code-kit `pure/sse`). Eigen: Body-Form, Fehlerabbildung. */
-import { errorMessage } from "../../../kit/error-message";
-import type { ChatTiming, SseTransport } from "../../../kit-obsidian/chat-client";
-import type { ClockPort } from "../../../kit-obsidian/clock";
-import { authHeaders, type EndpointConfig } from "../../../kit/endpoint_config";
-import { normalizeEndpoint } from "../../../kit/endpoint";
-import { errorMessageFromText } from "../../../kit/error_body";
-import { parseCompletionSSE } from "../../../kit/sse";
-import { visibleLine } from "../../../kit/visible-line";
+// vendored from obsidian-kit@0.159.2, src/obsidian/completion-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+/** Schmaler Client für `/v1/completions` mit Roh-Prompt (FIM, Ghost-Text): Stream, Wiederholung ohne Stream nach `StreamNetworkError`, Fehler als Wert. Für Chat mit
+ *  Nachrichten, Werkzeugen, Fristen und Schwärzung ist `chat-client` da.
+ *
+ *  **Keine Frist und keine Schwärzung.** Der Aufrufer bricht über `signal` ab (beim Weitertippen ohnehin), und der Prompt ist der Text rund um den Cursor: ein
+ *  Platzhalter darin käme in der Vervollständigung zurück. Wer Geheimnisse nicht senden darf, prüft vor dem Aufruf.
+ *
+ *  Herkunft (Welle 48, E11): ghostline `obsidian/fim-client.ts`, unverändert bis auf die Namen (`Fim…` → `Completion…`). */
+import { errorMessage } from "../kit/error-message";
+import type { ChatTiming, SseTransport } from "./chat-client";
+import type { ClockPort } from "./clock";
+import { authHeaders, EndpointInsecureError, type EndpointConfig } from "../kit/endpoint_config";
+import { normalizeEndpoint } from "../kit/endpoint";
+import { errorMessageFromText } from "../kit/error_body";
+import { parseCompletionSSE } from "../kit/sse";
+import { visibleLine } from "../kit/visible-line";
 
-export interface FimRequest {
-  endpoint: EndpointConfig; model: string; prompt: string;
-  params: Record<string, unknown>; stop: string[]; signal: AbortSignal; onText(full: string): void;
+export interface CompletionRequest {
+  endpoint: EndpointConfig;
+  model: string;
+  prompt: string;
+  /** Sampling-Felder des Aufrufers; `model`, `prompt`, `stream` und `stop` setzt der Client selbst. */
+  params: Record<string, unknown>;
+  stop: string[];
+  signal: AbortSignal;
+  /** Bekommt bei jedem Zuwachs den ganzen bisherigen Text. */
+  onText(full: string): void;
 }
-export type FimResult =
+export type CompletionResult =
   | { ok: true; text: string; finishReason?: string; timing: ChatTiming }
   | { ok: false; kind: "aborted" | "network" | "http"; detail: string; partial: string; status?: number; timing: ChatTiming };
 
@@ -41,15 +48,23 @@ function readCompletion(raw: string): { text: string; finishReason?: string } | 
   } catch { return null; }
 }
 
-export function createFimClient(opts: { transport: SseTransport; fallbackTransport?: SseTransport; clock?: Pick<ClockPort, "now"> }) {
+export interface CompletionClient { complete(req: CompletionRequest): Promise<CompletionResult> }
+
+export function createCompletionClient(opts: { transport: SseTransport; fallbackTransport?: SseTransport; clock?: Pick<ClockPort, "now"> }): CompletionClient {
   const clock = opts.clock ?? { now: () => Date.now() };
   return {
-    async complete(req: FimRequest): Promise<FimResult> {
+    async complete(req: CompletionRequest): Promise<CompletionResult> {
       const startedAt = clock.now();
       let firstChunkAt: number | undefined;
       const timing = (): ChatTiming => ({ startedAt, ...(firstChunkAt !== undefined ? { firstChunkAt } : {}), endedAt: clock.now() });
       const url = `${normalizeEndpoint(req.endpoint.url)}/v1/completions`;
-      const headers = authHeaders(req.endpoint.apiKey);
+      let headers: Record<string, string>;
+      try {
+        headers = authHeaders(req.endpoint.apiKey, { url: req.endpoint.url, allowInsecureHttp: req.endpoint.allowInsecureHttp });
+      } catch (e) {
+        if (!(e instanceof EndpointInsecureError)) throw e;
+        return { ok: false, kind: "network", detail: "the key of this endpoint is not sent unencrypted; allow it for this endpoint in the LLM Endpoint Manager", partial: "", timing: timing() };
+      }
       const body = (stream: boolean): Record<string, unknown> => {
         const b: Record<string, unknown> = { model: req.model, prompt: req.prompt, stream, stop: req.stop };
         for (const [k, v] of Object.entries(req.params)) if (!RESERVED.has(k)) b[k] = v;

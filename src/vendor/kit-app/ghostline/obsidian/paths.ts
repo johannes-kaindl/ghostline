@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/paths.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/ghostline/obsidian/paths.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { ChatTiming } from "../../../kit-obsidian/chat-client";
 import type { EndpointConfig } from "../../../kit/endpoint_config";
 import { resolveRequestParams, type BackendId, type FamilyId, type RequestSettings, type ResponseFacts } from "../../../kit/sampling-profiles";
@@ -6,7 +6,7 @@ import type { CompletionContext } from "../core/context";
 import type { FimTemplate } from "../core/fim-templates";
 import { buildFimPrompt } from "../core/prompt";
 import { MAX_TOKENS } from "../core/settings";
-import type { FimRequest, FimResult } from "./fim-client";
+import type { CompletionRequest, CompletionResult } from "../../../kit-obsidian/completion-client";
 import { stripThinkBlocks } from "../../../kit/think-splitter";
 
 export const STOP = ["\n"];
@@ -31,7 +31,7 @@ export function completeParams(input: { family: FamilyId | null; backend: Backen
   return { params: r.params, offNotPossible: r.explain.some((e) => e.note === "off-not-possible") };
 }
 
-export function createFimPath(fim: { complete(r: FimRequest): Promise<FimResult> }, template: FimTemplate): CompletionPath {
+export function createFimPath(fim: { complete(r: CompletionRequest): Promise<CompletionResult> }, template: FimTemplate): CompletionPath {
   return {
     kind: "fim",
     async request(r) {

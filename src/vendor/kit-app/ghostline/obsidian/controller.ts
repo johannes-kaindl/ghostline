@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { MarkdownView, editorInfoField, type App, type Editor, type Plugin } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { getLang, t } from "../../../kit/i18n";
@@ -13,11 +13,10 @@ import { createExclusionCache } from "../core/exclusion";
 import type { CliRegistration } from "../../../kit-obsidian/cli-actions";
 import type { EndpointSourceResult } from "../../../kit/endpoint-source";
 import { registerGhostlineCli } from "./cli";
-import { ghostCommandAvailable } from "./ghost-command";
-import { ghostField } from "./ghost-field";
-import { ghostKeymap } from "./ghost-keymap";
+import { ghostCommandAvailable } from "../../../kit/ghost-text";
+import { ghostField, ghostKeymap } from "./ghost";
 import { createChatPath } from "./chat-path";
-import { createFimClient } from "./fim-client";
+import { createCompletionClient } from "../../../kit-obsidian/completion-client";
 import { createFimPath, type CompletionPath } from "./paths";
 import { ghostViewPlugin, sessionOf, type SessionDeps, type Target } from "./session";
 import { StatusItem, type StatusState } from "./status-item";
@@ -79,7 +78,7 @@ export class GhostlineController {
     this.status = new StatusItem({ plugin: this.plugin, visible: this.settings.showStatusBar, onToggle: () => { void this.onStatusClick(); } });
     this.status.render(this.statusState);
 
-    const fim = createFimClient({ transport: xhrSseTransport, fallbackTransport: requestUrlTransport });
+    const fim = createCompletionClient({ transport: xhrSseTransport, fallbackTransport: requestUrlTransport });
     const deps: SessionDeps = {
       clock: realClock,
       settings: () => this.settings,
@@ -132,7 +131,7 @@ export class GhostlineController {
       editorCheckCallback: (checking, editor) => {
         const v = viewOf(editor);
         if (!v) return false;
-        if (checking) return ghostCommandAvailable(id, v.state.field(ghostField, false) ?? null);
+        if (checking) return ghostCommandAvailable(id, v.state.field(ghostField, false) ?? null, ["request-now"]);
         return run(v);
       },
     });

@@ -1,5 +1,6 @@
-// vendored from obsidian-kit@0.152.0, src/apps/ghostline/obsidian/status-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/ghostline/obsidian/status-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { t } from "../../../kit/i18n";
+import { clipWithin } from "../../../kit/text-clip";
 import type { StatusState } from "./status-item";
 
 /** Wendet einen Statuswechsel an. `enabled` kommt immer aus den Settings; `reason: undefined`
@@ -9,7 +10,7 @@ export const REASON_MAX = 200;
 
 /** Server- und Proxy-Fehler können den Prompt zurückspiegeln: Gründe werden gekappt (Final-Review M4). */
 export function capReason(reason: string): string {
-  return reason.length > REASON_MAX ? `${reason.slice(0, REASON_MAX - 1)}…` : reason;
+  return clipWithin(reason, REASON_MAX);
 }
 
 export function applyStatus(prev: StatusState, patch: Partial<StatusState>, enabled: boolean): StatusState {

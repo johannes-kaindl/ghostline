@@ -1,4 +1,6 @@
-// vendored from obsidian-kit@0.152.0, src/apps/ghostline/core/suggestion.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/ghostline/core/suggestion.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+import { nextWordLength, typeThrough } from "../../../kit/ghost-text";
+
 export type Phase = "idle" | "waiting" | "requesting" | "showing";
 export interface SuggestionState { phase: Phase; anchor: number; full: string; consumed: number; requestId: number; streaming: boolean }
 export const INITIAL: SuggestionState = { phase: "idle", anchor: 0, full: "", consumed: 0, requestId: 0, streaming: false };
@@ -21,16 +23,6 @@ export type Effect =
   | { kind: "insert"; at: number; text: string };
 
 export function visible(s: SuggestionState): string { return s.phase === "showing" ? s.full.slice(s.consumed) : ""; }
-
-export function typeThrough(ghost: string, pos: number, from: number, to: number, inserted: string): string | null {
-  if (from !== pos || to !== pos || inserted === "" || !ghost.startsWith(inserted)) return null;
-  return ghost.slice(inserted.length);
-}
-
-export function nextWordLength(text: string): number {
-  const m = /^\s*\S+/.exec(text);
-  return m ? m[0].length : text.length;
-}
 
 const busy = (s: SuggestionState) => s.phase === "requesting" || (s.phase === "showing" && s.streaming);
 const toWaiting = (s: SuggestionState): SuggestionState => ({ ...s, phase: "waiting", full: "", consumed: 0, streaming: false });

@@ -1,5 +1,6 @@
-// vendored from obsidian-kit@0.152.0, src/apps/ghostline/core/context.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/ghostline/core/context.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { frontmatterEnd } from "./frontmatter";
+import { machineReadRange } from "../../../kit/machine-read";
 import { EMAIL_REDACT_RULE, SECRET_REDACT_RULES, redactText } from "../../../kit/redact";
 
 export interface CompletionContext { title: string; extra: string; before: string; after: string }
@@ -39,8 +40,9 @@ const MARGIN = 512;
 export function buildContext(i: ContextInput): CompletionContext {
   const fm = frontmatterEnd(i.docText);
   const from = Math.max(Math.min(fm, i.cursor), i.cursor - (Math.max(i.maxBefore * 3, 16384) + MARGIN));
-  const rawBefore = redact(removeQueryBlocks(i.docText.slice(from, i.cursor)));
+  // Offene Änderungsmarken gehen abgelehnt ans Modell (machine-read); die Grenzen bleiben die des rohen Textes.
+  const rawBefore = redact(removeQueryBlocks(machineReadRange(i.docText, from, i.cursor)));
   const before = rawBefore.slice(windowStart(rawBefore, i.maxBefore));
-  const after = redact(removeQueryBlocks(i.docText.slice(i.cursor, i.cursor + i.maxAfter + MARGIN))).slice(0, i.maxAfter);
+  const after = redact(removeQueryBlocks(machineReadRange(i.docText, i.cursor, i.cursor + i.maxAfter + MARGIN))).slice(0, i.maxAfter);
   return { title: redact(i.title), extra: i.extra ?? "", before, after };
 }
