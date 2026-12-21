@@ -2,7 +2,7 @@
  * Aufnahme-Treiber fuer die README-Bilder — faehrt den Vertrag aus `docs/images/README.md`
  * gegen ein LAUFENDES Obsidian (Zweitinstanz auf eigenem Port), statt die Bilder von Hand zu klicken.
  *
- * Die Bruecke kommt zentral aus dem Dach (`../../../tools/obsidian-cdp/`). Dieser Treiber traegt nur das Rezept.
+ * Die Bruecke kommt zentral aus dem Dach (`../../tools/obsidian-cdp/`). Dieser Treiber traegt nur das Rezept.
  *
  * Der Ghost-Text in den Bildern ist die ANTWORT EINES ECHTEN MODELLS: LM Studio auf localhost:1234 ueber das
  * echte Plugin llm-endpoint-manager. Kein Fake-Server, kein Fake-Manager. Der Treiber tippt nur ein Leerzeichen
@@ -29,9 +29,9 @@ import { existsSync, mkdirSync, writeFileSync, cpSync } from "node:fs";
 import { join } from "node:path";
 import { argv, cwd, exit } from "node:process";
 
-import { attachTo, bereiteInstanzVor, Cdp, closeExtraLeaves, openExisting, pollUntil, requireVisible } from "../../../tools/obsidian-cdp/cdp.js";
-import { boxOf, capture, setWindowSize, writeShot, type Rect, type ShotOptions } from "../../../tools/obsidian-cdp/shot.js";
-import { buildVault, stagingVaultDir } from "../../../tools/obsidian-cdp/vault.js";
+import { attachTo, bereiteInstanzVor, Cdp, closeExtraLeaves, openExisting, pollUntil, requireVisible } from "../../tools/obsidian-cdp/cdp.js";
+import { boxOf, capture, setWindowSize, writeShot, type Rect, type ShotOptions } from "../../tools/obsidian-cdp/shot.js";
+import { buildVault, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
 
 const PLUGIN_ID = "ghostline";
 const MANAGER_ID = "llm-endpoint-manager";

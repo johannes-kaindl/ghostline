@@ -2,7 +2,7 @@
 
 ## Project character
 
-Ghostline ist ein Obsidian-Plugin (ID `ghostline`, desktop-only, `minAppVersion` 1.15.1): Inline-Ghost-Text-Vervollständigung für die aktuelle Zeile, betrieben von einem lokalen LLM; Tab übernimmt den Vorschlag. Spec und Plan liegen im Cockpit `25_Coding/obsidian-plugins/ghostline/_SDD/`. Dach-Regeln (Kit-first, Zuständigkeit, UI-STANDARD): `../../AGENTS.md`.
+Ghostline ist ein Obsidian-Plugin (ID `ghostline`, desktop-only, `minAppVersion` 1.15.1): Inline-Ghost-Text-Vervollständigung für die aktuelle Zeile, betrieben von einem lokalen LLM; Tab übernimmt den Vorschlag. Spec und Plan liegen im Cockpit `25_Coding/ghostline/_SDD/`. Dach-Regeln (Kit-first, Zuständigkeit, UI-STANDARD): `../AGENTS.md`.
 
 Zuständigkeit: Ghostline besitzt die Zeilenvervollständigung im Editor. Endpunkte, Schlüssel und Modell-Listen gehören dem `llm-endpoint-manager`, Retrieval `vault-rag`, das offene Gespräch Koda. Ghostline baut davon nichts nach.
 
@@ -24,7 +24,7 @@ Zuständigkeit: Ghostline besitzt die Zeilenvervollständigung im Editor. Endpun
 - `npm run smoke:gui -- --port <n>` — GUI-Smoke G1–G22 gegen eine Zweitinstanz von Obsidian. Rezept (Profil, Port, Lock, Restricted Mode, Vertrauensdialog, `--setup` für den Staging-Vault) steht im Kopfkommentar von `scripts/gui-smoke.ts`; Prüfpunkte in `docs/internal/SMOKE.md`. Je Messlauf ein frischer Obsidian-Prozess, Lock für den eigenen Port, `release` direkt nach dem Lauf.
 - `npm run latency -- --endpoint <url> --models a,b --runs 5` — Latenzmessung (`scripts/latency.ts`, Spec § 9.5). **Nur nach Absprache mit dem Master**: JIT in LM Studio lädt Modelle und verdrängt die anderer Sessions. Nie im Gate, nie von Tests aufgerufen; die reinen Teile (`scripts/latency-lib.ts`) prüft `tests/latency-lib.test.ts` (bleibt im Plugin).
 - `npm run deploy` — baut und kopiert nach `$OBSIDIAN_PLUGIN_DIR`.
-- `npm run release` — delegiert an `../../tools/release/`; fährt der Master nach Freigabe durch Johannes.
+- `npm run release` — delegiert an `../tools/release/`; fährt der Master nach Freigabe durch Johannes.
 
 ## Conventions
 
@@ -48,7 +48,7 @@ Zuständigkeit: Ghostline besitzt die Zeilenvervollständigung im Editor. Endpun
 
 ## Memory
 
-Befunde und Entscheidungen stehen im Cockpit `25_Coding/obsidian-plugins/ghostline/`; hier nur, was für jede Session im Repo gilt.
+Befunde und Entscheidungen stehen im Cockpit `25_Coding/ghostline/`; hier nur, was für jede Session im Repo gilt.
 
 ## Abweichungen von der Leitkonvention
 

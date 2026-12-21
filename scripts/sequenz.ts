@@ -28,11 +28,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { argv, cwd } from "node:process";
 
-import { Vorbedingung } from "../../../tools/obsidian-cdp/bilanz.js";
-import { attachTo, bereiteInstanzVor, clearNotices, closeExtraLeaves, openExisting, pollUntil, requireVisible, setAppConfig, type Cdp } from "../../../tools/obsidian-cdp/cdp.js";
-import { boxAround, setWindowSize, type Rect } from "../../../tools/obsidian-cdp/shot.js";
-import { type AktionsKontext, type Schritt } from "../../../tools/obsidian-cdp/sequenz.js";
-import { aufnehmen, ergebnisSchreiben, messzeile } from "../../../tools/obsidian-cdp/sequenz-aufnahme.js";
+import { Vorbedingung } from "../../tools/obsidian-cdp/bilanz.js";
+import { attachTo, bereiteInstanzVor, clearNotices, closeExtraLeaves, openExisting, pollUntil, requireVisible, setAppConfig, type Cdp } from "../../tools/obsidian-cdp/cdp.js";
+import { boxAround, setWindowSize, type Rect } from "../../tools/obsidian-cdp/shot.js";
+import { type AktionsKontext, type Schritt } from "../../tools/obsidian-cdp/sequenz.js";
+import { aufnehmen, ergebnisSchreiben, messzeile } from "../../tools/obsidian-cdp/sequenz-aufnahme.js";
 
 const PLUGIN_ID = "ghostline";
 const MANAGER_ID = "llm-endpoint-manager";
