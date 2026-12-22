@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { argv, cwd, exit } from "node:process";
 
 import { type Cdp, attachTo, bereiteInstanzVor, closeExtraLeaves, openExisting, requireVisible } from "../../../tools/obsidian-cdp/cdp.js";
-import { dunkelBereit, herkunftAus, nimmMotiv, type Herkunft, type Motiv } from "../../../tools/obsidian-cdp/listing.js";
+import { bereichSetzen, dunkelBereit, herkunftAus, nimmMotiv, type Herkunft, type Motiv } from "../../../tools/obsidian-cdp/listing.js";
 import { setWindowSize, type Rect } from "../../../tools/obsidian-cdp/shot.js";
 
 const PLUGIN_ID = "ghostline";
@@ -64,17 +64,7 @@ async function notizBereit(cdp: Cdp, pfad: string, breite: number, hoehe: number
   const inhalt = readFileSync(join(cwd(), FIXTURE, pfad), "utf-8") + weiter;
   if (!(await openExisting(cdp, pfad, "source"))) throw new Error(`Notiz ${pfad} nicht zu oeffnen`);
   await closeExtraLeaves(cdp);
-  await cdp.evaluate(`window.require("electron").remote.getCurrentWindow().setMinimumSize(200, 200); return true;`);
-  const messen = (): Promise<{ w: number; h: number; iw: number; ih: number }> => cdp.evaluate(`
-    const r = app.workspace.activeLeaf.view.contentEl.getBoundingClientRect();
-    return { w: r.width, h: r.height, iw: window.innerWidth, ih: window.innerHeight };
-  `);
-  await setWindowSize(cdp, 900, 900);
-  const m = await messen();
-  await setWindowSize(cdp, Math.round(m.iw - m.w + breite), Math.round(m.ih - m.h + hoehe));
-  await sleep(500);
-  const n = await messen();
-  if (Math.abs(n.w - breite) > 2 || Math.abs(n.h - hoehe) > 2) throw new Error(`Notizbereich ${n.w} × ${n.h} statt ${breite} × ${hoehe}`);
+  await bereichSetzen(cdp, breite, hoehe);
   await cdp.evaluate(`
     const ed = app.workspace.activeEditor.editor;
     ed.setValue(${JSON.stringify(inhalt)});
