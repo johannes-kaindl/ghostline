@@ -19,6 +19,7 @@ import { argv, cwd, exit } from "node:process";
 import { type Cdp, attachTo, bereiteInstanzVor, closeExtraLeaves, openExisting, requireVisible } from "../../../tools/obsidian-cdp/cdp.js";
 import { bereichSetzen, dunkelBereit, herkunftAus, nimmMotiv, type Herkunft, type Motiv } from "../../../tools/obsidian-cdp/listing.js";
 import { setWindowSize, type Rect } from "../../../tools/obsidian-cdp/shot.js";
+import { GHOST_SICHTBAR_JS } from "./ghost-sichtbar.js";
 
 const PLUGIN_ID = "ghostline";
 const MANAGER_ID = "llm-endpoint-manager";
@@ -95,13 +96,8 @@ async function einVorschlag(cdp: Cdp): Promise<string> {
 async function vorschlag(cdp: Cdp): Promise<string> {
   for (let n = 1; n <= ANLAEUFE; n++) {
     const text = await einVorschlag(cdp);
-    const passt = await cdp.evaluate<boolean>(`
-      const e = document.querySelector(${JSON.stringify(GHOST)});
-      const c = e.closest(".cm-content").getBoundingClientRect();
-      const unten = app.workspace.activeLeaf.view.contentEl.getBoundingClientRect().bottom;
-      return [...e.getClientRects()].every((r) => r.right <= c.right + 1 && r.bottom <= unten);
-    `);
-    console.log(`      · Vorschlag des Modells, Anlauf ${n}: ${JSON.stringify(text)}${passt ? "" : " (abgeschnitten, neuer Anlauf)"}`);
+    const { passt, box, zeichen } = await cdp.evaluate<{ passt: boolean; box: number; zeichen: number }>(GHOST_SICHTBAR_JS);
+    console.log(`      · Vorschlag des Modells, Anlauf ${n}: ${JSON.stringify(text)}${passt ? "" : " (abgeschnitten, neuer Anlauf)"} · Ueberstand rechts: Rechteck ${box} px, Zeichen ${zeichen} px`);
     if (passt) return text;
     await taste(cdp, "Escape", 27);
     await taste(cdp, "Backspace", 8);

@@ -35,6 +35,7 @@ import { dunkelBereit, sequenzSchrift } from "../../../tools/obsidian-cdp/listin
 import { boxAround, setWindowSize, type Rect } from "../../../tools/obsidian-cdp/shot.js";
 import { type AktionsKontext, type Schritt } from "../../../tools/obsidian-cdp/sequenz.js";
 import { aufnehmen, ergebnisSchreiben, messzeile } from "../../../tools/obsidian-cdp/sequenz-aufnahme.js";
+import { GHOST_SICHTBAR_JS } from "./ghost-sichtbar.js";
 
 const PLUGIN_ID = "ghostline";
 const MANAGER_ID = "llm-endpoint-manager";
@@ -81,11 +82,9 @@ const warteAufVorschlag = (stand: Stand) => async (k: AktionsKontext): Promise<v
     if (z.t !== letzter) { letzter = z.t; seit = Date.now(); }
     if (letzter.trim().length > 8 && !z.checking && Date.now() - seit > RUHE_MS) {
       // Ein Vorschlag bricht seit 0.9.0 um; ragt er trotzdem hinaus, waere er im Bild abgeschnitten. Dann bricht der Lauf ab und wird wiederholt, der Text wird nie bearbeitet.
-      const passt = await k.evaluate<boolean>(`
-        const e = document.querySelector(".workspace-leaf.mod-active .ghostline-ghost");
-        return [...e.getClientRects()].every((r) => r.right <= e.closest(".cm-content").getBoundingClientRect().right + 1);
-      `);
-      if (DUNKEL && !passt) throw new Vorbedingung(`Vorschlag ist rechts abgeschnitten: ${JSON.stringify(letzter)}. Lauf wiederholen.`);
+      const lage = await k.evaluate<{ passt: boolean; box: number; zeichen: number }>(GHOST_SICHTBAR_JS);
+      if (DUNKEL) console.log(`   Ueberstand rechts: Rechteck ${lage.box} px, Zeichen ${lage.zeichen} px`);
+      if (DUNKEL && !lage.passt) throw new Vorbedingung(`Vorschlag ist abgeschnitten: ${JSON.stringify(letzter)}. Lauf wiederholen.`);
       stand.vorschlag = letzter;
       // Wartezeit ohne die Ruhefrist: ab dem Bild nach dem Leerzeichen bis zum letzten Wechsel des Ghost-Textes.
       stand.wartezeitMs = seit - t0;
