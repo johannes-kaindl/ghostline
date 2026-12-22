@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-22
+
 ### Changed
 
 - `ghostline:endpoint` on the command line no longer has the field `chosen_skipped`: a chosen endpoint that cannot be used is now an error that names the reason.
