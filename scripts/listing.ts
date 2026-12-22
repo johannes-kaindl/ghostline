@@ -33,8 +33,6 @@ const SCHRIFT = 28;
 const GHOST_MS = 60_000;
 /** So oft fragt der Treiber das Modell neu, bis ein Vorschlag ganz sichtbar ist: er bricht seit 0.9.0 um, die Pruefung bleibt als Netz. */
 const ANLAEUFE = 15;
-/** Weiter getippter Text am Ende von „Weekend in Lisbon“. Ab „In the evening we“ antwortet das Modell fast immer mit mehr als 50 Zeichen (30 von 30 Anlaeufen passten nicht in die Zeile). */
-const LISBON_WEITER = " go out for";
 const GHOST = ".workspace-leaf.mod-active .ghostline-ghost";
 /** Muster fuer das Bild der Ausschlussliste; danach steht die Einstellung wieder leer. */
 const AUSSCHLUSS = "Journal/\nClients/\n*.private.md";
@@ -59,9 +57,9 @@ async function taste(cdp: Cdp, key: string, code: number): Promise<void> {
 
 const ghostText = (cdp: Cdp): Promise<string> => cdp.evaluate<string>(`return document.querySelector(${JSON.stringify(GHOST)})?.textContent ?? "";`);
 
-/** Notiz auf den Stand der Fixture zuruecksetzen, oeffnen, den Notizbereich auf `breite` × `hoehe` CSS-Pixel bringen, Cursor ans Ende. `weiter` ist Text, den der Nutzer nach dem Ende der Fixture schon getippt hat. */
-async function notizBereit(cdp: Cdp, pfad: string, breite: number, hoehe: number, weiter = ""): Promise<void> {
-  const inhalt = readFileSync(join(cwd(), FIXTURE, pfad), "utf-8") + weiter;
+/** Notiz auf den Stand der Fixture zuruecksetzen, oeffnen, den Notizbereich auf `breite` × `hoehe` CSS-Pixel bringen, Cursor ans Ende. */
+async function notizBereit(cdp: Cdp, pfad: string, breite: number, hoehe: number): Promise<void> {
+  const inhalt = readFileSync(join(cwd(), FIXTURE, pfad), "utf-8");
   if (!(await openExisting(cdp, pfad, "source"))) throw new Error(`Notiz ${pfad} nicht zu oeffnen`);
   await closeExtraLeaves(cdp);
   await bereichSetzen(cdp, breite, hoehe);
@@ -93,14 +91,15 @@ async function einVorschlag(cdp: Cdp): Promise<string> {
   throw new Error(`Kein Vorschlag nach ${GHOST_MS / 1000} s`);
 }
 
-/** Vorschlag, der ganz in die Zeile passt. Passt er nicht, wird er mit Escape verworfen, das Leerzeichen geloescht und das Modell neu gefragt; der Text wird nie bearbeitet. */
+/** Vorschlag, der ganz im Notizbereich steht (auch unten). Ragt er hinaus, wird er mit Escape verworfen, das Leerzeichen geloescht und das Modell neu gefragt; der Text wird nie bearbeitet. */
 async function vorschlag(cdp: Cdp): Promise<string> {
   for (let n = 1; n <= ANLAEUFE; n++) {
     const text = await einVorschlag(cdp);
     const passt = await cdp.evaluate<boolean>(`
       const e = document.querySelector(${JSON.stringify(GHOST)});
       const c = e.closest(".cm-content").getBoundingClientRect();
-      return [...e.getClientRects()].every((r) => r.right <= c.right + 1);
+      const unten = app.workspace.activeLeaf.view.contentEl.getBoundingClientRect().bottom;
+      return [...e.getClientRects()].every((r) => r.right <= c.right + 1 && r.bottom <= unten);
     `);
     console.log(`      · Vorschlag des Modells, Anlauf ${n}: ${JSON.stringify(text)}${passt ? "" : " (abgeschnitten, neuer Anlauf)"}`);
     if (passt) return text;
@@ -124,12 +123,12 @@ let paar: { text: string; ghost: string } | null = null;
 const MOTIVE: Motiv<Cdp>[] = [
   {
     name: "ergebnis", mobil: false, hauptstelle: GHOST,
-    async run(cdp) { await notizBereit(cdp, "Weekend in Lisbon.md", 650, 680, LISBON_WEITER); await vorschlag(cdp); return bereich(cdp); },
+    async run(cdp) { await notizBereit(cdp, "Weekend in Lisbon.md", 650, 680); await vorschlag(cdp); return bereich(cdp); },
   },
   {
     name: "vorher", mobil: false, hauptstelle: GHOST,
     async run(cdp) {
-      await notizBereit(cdp, "Project ideas.md", 560, 420);
+      await notizBereit(cdp, "Weekend in Lisbon.md", 560, 680);
       const ghost = await vorschlag(cdp);
       const text = await cdp.evaluate<string>("return app.workspace.activeEditor.editor.getValue();");
       paar = { text, ghost };

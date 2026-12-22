@@ -31,7 +31,7 @@ import { argv, cwd } from "node:process";
 
 import { Vorbedingung } from "../../../tools/obsidian-cdp/bilanz.js";
 import { attachTo, bereiteInstanzVor, clearNotices, closeExtraLeaves, openExisting, pollUntil, requireVisible, setAppConfig, type Cdp } from "../../../tools/obsidian-cdp/cdp.js";
-import { dunkelBereit } from "../../../tools/obsidian-cdp/listing.js";
+import { dunkelBereit, sequenzSchrift } from "../../../tools/obsidian-cdp/listing.js";
 import { boxAround, setWindowSize, type Rect } from "../../../tools/obsidian-cdp/shot.js";
 import { type AktionsKontext, type Schritt } from "../../../tools/obsidian-cdp/sequenz.js";
 import { aufnehmen, ergebnisSchreiben, messzeile } from "../../../tools/obsidian-cdp/sequenz-aufnahme.js";
@@ -285,7 +285,8 @@ async function main(): Promise<void> {
     herk.vorschlag = stand.vorschlag;
     herk.wartezeit_ms = stand.wartezeitMs;
     herk.ghost_nach_tab = stand.ghostDanach;
-    console.log(`✅ ${ergebnisSchreiben(outDir, ergebnis)}`);
+    const schrift = DUNKEL ? await sequenzSchrift(cdp, ".workspace-leaf.mod-active .cm-line", ergebnis.pixel_je_css) : {};
+    console.log(`✅ ${ergebnisSchreiben(outDir, { ...ergebnis, ...schrift })}`);
     console.log(`   ${messzeile(join(outDir, "sequenz.json"))}`);
     console.log(`   Vorschlag des Modells: ${JSON.stringify(stand.vorschlag)} (Wartezeit ${stand.wartezeitMs} ms)`);
     console.log("\nJetzt die Bilder ANSEHEN — der Standard prueft die Form, nie die Aussage.");

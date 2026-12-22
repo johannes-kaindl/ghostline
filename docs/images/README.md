@@ -67,12 +67,12 @@ The working tree must be clean (the recorded commit has to describe the state); 
 
 The pictures for the Obsidian store and the README clip are composed in clipwerk from recordings of this repo. `scripts/listing.ts` (`npm run listing`) makes the stills, `npm run sequenz -- --dunkel` the sequence. Neither touches the images above; the output (`out/listing/`) is not tracked, and next to each picture lies a JSON file with its size, the font size of the main spot, commit, versions and date.
 
-Same vault, same model and same rules as the README images: the ghost text is the model's own answer. A suggestion that makes no sense, or that is too long for the line and would be cut off at the right edge (it does not wrap), is requested again, never edited. In `ergebnis` the last sentence of **Weekend in Lisbon** is typed three words further than in the fixture (`In the evening we go out for`): after `we` the model nearly always answers with more than 50 characters, which do not fit the line at this font size. The narrow recordings use **Project ideas**, whose suggestion is short. State: default theme in dark, no sidebars, no ribbon, no status bar, note font 28 px (sequence 34 px), two image pixels per CSS pixel.
+Same vault, same model and same rules as the README images: the ghost text is the model's own answer. A long suggestion wraps (since 0.9.0). One that makes no sense, or that does not fit the note area as a whole, is requested again, never edited. The narrow recordings use **Project ideas**, whose text is short. State: default theme in dark, no sidebars, no ribbon, no status bar, note font 28 px (sequence 34 px), two image pixels per CSS pixel.
 
 | Recording | Must show |
 |---|---|
 | `ergebnis` | **Weekend in Lisbon**, the whole note area (650 × 680): a grey suggestion continues the last sentence. |
-| `vorher`, `nachher` | **Project ideas**: the same line before and after `Tab`, same area, same suggestion: grey first, normal text afterwards. Recorded in one run. |
+| `vorher`, `nachher` | **Weekend in Lisbon** (560 × 680): the same sentence before and after `Tab`, same area, same suggestion: grey first, normal text afterwards. Recorded in one run. |
 | `absatz` | **Project ideas**: the suggestion in a paragraph, narrow note area (332 × 620) for a tile. |
 | `naechstes-wort` | **Project ideas** after one press of the right arrow: the first word is accepted, the rest is still grey. |
 | `liste` | **Team sync**: the suggestion completes a list item. |
@@ -81,6 +81,6 @@ Same vault, same model and same rules as the README images: the ghost text is th
 
 ```bash
 npm run build && npm run shots -- --setup
-npm run sequenz -- --port <port> --dunkel           # run it again if the suggestion is too long
+npm run sequenz -- --port <port> --dunkel           # run it again if the suggestion makes no sense
 npm run listing -- --port <port>                    # all stills; --only vorher,nachher for a selection
 ```
