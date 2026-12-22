@@ -1,5 +1,5 @@
 /**
- * GUI-Smoke — faehrt die Pruefpunkte G1-G22 aus docs/internal/SMOKE.md gegen ein LAUFENDES Obsidian
+ * GUI-Smoke — faehrt die Pruefpunkte G1-G24 aus docs/internal/SMOKE.md gegen ein LAUFENDES Obsidian
  * (CORE-TEST-02 b). Ein Fake-LLM-Server und ein Fake-Manager (llm-endpoint-manager, Plugin-API v1)
  * leben im Treiber: kein echtes Modell, keine echte URL, kein Schluessel.
  *
@@ -14,7 +14,7 @@
  * Besonderheiten dieses Treibers (aus dem früheren Rezept übernommen):
  *   Setup (`--setup`): Vault aus fixtures/vault/
  *
- * Bilanz in vier Zustaenden (CORE-TEST-19, `createBilanz`): Nenner ist `PUNKTE` (G1-G22); ein nie aufgezeichneter
+ * Bilanz in vier Zustaenden (CORE-TEST-19, `createBilanz`): Nenner ist `PUNKTE` (G1-G24); ein nie aufgezeichneter
  * Punkt zaehlt als „nichts gemessen". Exit 1 bei Rot oder nichts gemessen, 2 bei Abbruch.
  *
  * Der erste Lauf nach dem Anlegen eines Profils ist ein Aufwaermlauf und zaehlt nicht.
@@ -26,11 +26,14 @@
  *
  * Typen: `tsconfig.scripts.json` (im `gate` ueber `npm run typecheck:scripts`).
  */
-import { copyFileSync, existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cwd } from "node:process";
 
 import { Cdp, attachTo, beimAbbruch, bereiteInstanzVor, clickReal, closeExtraLeaves, entferneFakeManager, istAbgebrochen, installFakeManager as installZentralFakeManager, notices, pollUntil, requireVisible, schliesseEinstellungen, setPluginSetting } from "../../../tools/obsidian-cdp/cdp.js";
+import { aendereAusdruck, type FakeAenderung, type FakeAenderungErgebnis } from "../../../tools/obsidian-cdp/fake-manager.js";
+import { bereichSetzen } from "../../../tools/obsidian-cdp/listing.js";
+import { capture } from "../../../tools/obsidian-cdp/shot.js";
 import { startLlmStub, type StubAnfrage } from "../../../tools/obsidian-cdp/llm-stub.js";
 import { createBilanz, parseArgs, runDriver } from "../../../tools/obsidian-cdp/bilanz.js";
 import { ERROR_PAUSE_MS, normalizeSettings } from "../src/vendor/kit-app/ghostline/core/settings.js";
@@ -48,6 +51,8 @@ const FIM_MODEL = "qwen2.5-coder-smoke";
 // Gemma 4 (Welle 23): ein Chat-Modell und ein Modell, dessen Name zugleich die FIM-Schreibweise (qwen2.5-coder) und die Familie gemma4 traegt.
 const GEMMA_CHAT_MODEL = "google/gemma-4-e4b";
 const GEMMA_FIM_MODEL = "gemma-4-qwen2.5-coder-smoke";
+/** Zweiter Endpunkt am selben Fake (G24): er waere der automatische Ersatz; eine Anfrage an ihn erkennt man am Modell. */
+const ERSATZ_MODEL = "smoke-ersatz";
 const REDACT_MARK = "[redacted-private-key]";
 
 /** Soll-Liste aller Pruefpunkte (der Nenner der Bilanz). */
@@ -74,6 +79,8 @@ const PUNKTE = [
   "G20 Einstellungen",
   "G21 Gemma 4 ohne Oeffner im Chat-Weg: der Ghost zeigt nur die Antwort, nie das Denken",
   "G22 Gemma 4 ohne Oeffner im FIM-Weg (/v1/completions): der Ghost zeigt nur die Antwort, nie das Denken",
+  "G23 Langer Vorschlag bricht um",
+  "G24 Ausgefallener gewaehlter Endpunkt: nichts wird gesendet",
 ] as const;
 /** Zeitnotizen der Ghost-Wartefunktionen (Zeit bis zum ersten Vorschlag, Ankunft der Anfrage am Fake), die der naechste Pruefpunkt in seinen Detailtext uebernimmt. */
 let zeitNotizen: string[] = [];
@@ -210,7 +217,7 @@ interface FakeLlm {
 const STUECKE = ["in ", "den ", "Park"];
 
 async function startFakeLlm(): Promise<FakeLlm> {
-  const stub = await startLlmStub({ models: [CHAT_MODEL, FIM_MODEL, GEMMA_CHAT_MODEL, GEMMA_FIM_MODEL], fim: true, takt: 80, standard: { stuecke: STUECKE } });
+  const stub = await startLlmStub({ models: [CHAT_MODEL, FIM_MODEL, GEMMA_CHAT_MODEL, GEMMA_FIM_MODEL, ERSATZ_MODEL], fim: true, takt: 80, standard: { stuecke: STUECKE } });
   const generierung = (): StubAnfrage[] => stub.anfragen().filter((a) => a.route === "chat" || a.route === "fim");
   return {
     get url() { return stub.url; },
@@ -228,11 +235,12 @@ async function startFakeLlm(): Promise<FakeLlm> {
 }
 
 /** Fake-Manager (zentral): haengt ihn ein, sichert den Slot und verwirft die gemerkte Aufloesung des Plugins. */
-async function installFakeManager(cdp: Cdp, url: string): Promise<{ vorher: string }> {
+async function installFakeManager(cdp: Cdp, url: string, mitErsatz = false): Promise<{ vorher: string }> {
   return installZentralFakeManager(cdp, {
     pluginId: MANAGER_ID,
     invalidiere: [PLUGIN_ID],
-    endpunkte: [{ id: "smoke", label: "Smoke", url, backend: "lmstudio", models: [CHAT_MODEL, FIM_MODEL, GEMMA_CHAT_MODEL, GEMMA_FIM_MODEL], defaultModel: CHAT_MODEL, configModel: "keins" }],
+    endpunkte: [{ id: "smoke", label: "Smoke", url, backend: "lmstudio", models: [CHAT_MODEL, FIM_MODEL, GEMMA_CHAT_MODEL, GEMMA_FIM_MODEL], defaultModel: CHAT_MODEL, configModel: "keins" },
+      ...(mitErsatz ? [{ id: "ersatz", label: "Ersatz", url, backend: "lmstudio", models: [ERSATZ_MODEL], defaultModel: ERSATZ_MODEL, configModel: "keins" as const }] : [])],
   });
 }
 async function removeFakeManager(cdp: Cdp): Promise<void> {
@@ -815,6 +823,169 @@ async function g21und22(cdp: Cdp, fake: FakeLlm): Promise<void> {
   await setPluginSetting(cdp, PLUGIN_ID, "choice", { endpointId: "smoke" });
 }
 
+// ───────────────────────── G23: Umbruch ─────────────────────────
+
+/** Rund 150 Zeichen: bei Schrift 28 breiter als jede gemessene Zeile. Ohne Satzzeichen am Ende, sonst fragt die Kette nach Tab weiter. */
+const LANG = ["in den Park am Fluss, wo im Herbst die Blaetter auf dem ", "Wasser treiben und die Kinder bis zum Abend spielen, ", "und danach weiter bis zum alten Bahnhof"];
+interface Kasten { l: number; r: number; t: number; b: number }
+interface UmbruchLage { ghost: string | null; rects: Kasten[]; inhalt: Kasten; cursor: Kasten | null; head: number; ws: string }
+/** Lage des Vorschlags: jedes Client-Rechteck, der Inhaltsbereich und die Cursorstelle (linke Seite, also vor dem Widget). */
+async function umbruchLage(cdp: Cdp): Promise<UmbruchLage> {
+  return cdp.evaluate(`
+    const cm = app.workspace.activeEditor.editor.cm;
+    const k = (r) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+    const g = document.querySelector(".workspace-leaf.mod-active .ghostline-ghost");
+    const c = cm.coordsAtPos(cm.state.selection.main.head, -1);
+    return { ghost: g ? g.textContent : null, rects: g ? [...g.getClientRects()].map(k) : [], inhalt: k(cm.contentDOM.getBoundingClientRect()),
+      cursor: c ? k(c) : null, head: cm.state.selection.main.head, ws: g ? getComputedStyle(g).whiteSpace : "" };
+  `);
+}
+/** Sichtbare Zeilen des Vorschlags: verschiedene Oberkanten. Chromium liefert je Zeile mehrere Rechtecke, ihre Zahl ist keine Zeilenzahl. */
+const zeilenZahl = (x: UmbruchLage): number => new Set(x.rects.filter((r) => r.r > r.l).map((r) => Math.round(r.t))).size;
+/** Fehler der Lage als Saetze, leer = in Ordnung. Gegenprobe: mit `white-space: pre` ist G23 rot (docs/internal/SMOKE.md). */
+function umbruchFehler(x: UmbruchLage): string[] {
+  const f: string[] = [];
+  const erste = x.rects[0];
+  if (x.ghost === null || !erste || !x.cursor) return ["kein Vorschlag oder keine Cursorstelle"];
+  const hoehe = x.cursor.b - x.cursor.t;
+  const raus = x.rects.filter((r) => r.r > x.inhalt.r + 1 || r.l < x.inhalt.l - 1);
+  if (raus.length) f.push(`${raus.length} Rechteck(e) ausserhalb von .cm-content`);
+  if (zeilenZahl(x) < 2) f.push("nicht umgebrochen");
+  if (Math.abs(erste.t - x.cursor.t) > hoehe / 2) f.push(`erste Zeile ${Math.round(erste.t - x.cursor.t)} px unter dem Cursor`);
+  if (Math.abs(erste.l - x.cursor.r) > 3) f.push(`Beginn ${Math.round(erste.l - x.cursor.r)} px neben dem Cursor`);
+  return f;
+}
+const lageText = (x: UmbruchLage): string => `${zeilenZahl(x)} Zeile(n), rechts max ${Math.round(Math.max(...x.rects.map((r) => r.r), 0))} von ${Math.round(x.inhalt.r)}, Beginn/Cursor x ${Math.round(x.rects[0]?.l ?? -1)}/${Math.round(x.cursor?.r ?? -1)} y ${Math.round(x.rects[0]?.t ?? -1)}/${Math.round(x.cursor?.t ?? -1)}, white-space ${x.ws}`;
+
+async function bild(cdp: Cdp, ordner: string | undefined, name: string): Promise<void> {
+  if (ordner === undefined) return;
+  mkdirSync(ordner, { recursive: true });
+  writeFileSync(join(ordner, `${name}.png`), await capture(cdp));
+}
+
+async function g23(cdp: Cdp, fake: FakeLlm, bilder: string | undefined): Promise<void> {
+  console.log("\nG23 · Langer Vorschlag bricht um (560 und 1000 px, Schrift 28)");
+  const text = LANG.join("");
+  const vorher = await cdp.evaluate<{ font: number | null; w: number; h: number }>(`const [w, h] = window.require("electron").remote.getCurrentWindow().getSize(); return { font: app.vault.getConfig("baseFontSize") ?? null, w, h };`);
+  const teile: string[] = [];
+  const fehler: string[] = [];
+  const pruefe = (name: string, ok: boolean): void => { if (!ok) fehler.push(name); };
+  try {
+    await cdp.evaluate(`app.vault.setConfig("baseFontSize", 28); document.body.style.setProperty("--font-text-size", "28px"); return true;`);
+    for (const breite of [560, 1000]) {
+      await oeffne(cdp, "Schreiben.md");
+      await bereichSetzen(cdp, breite, 600);
+      await warteRuhe(cdp, fake);
+      fake.setAntworten([LANG]);
+      const f0 = fake.fertig();
+      await typeText(cdp, " ");
+      const ohne = await umbruchLage(cdp);
+      const g = await warteAufAntwort(cdp, fake, f0, 5000);
+      fake.setAntworten([]);
+      const mit = await umbruchLage(cdp);
+      await bild(cdp, bilder, `umbruch-${breite}`);
+      pruefe(`${breite}: Vorschlag unvollstaendig (${JSON.stringify(g)})`, g === text);
+      for (const x of umbruchFehler(mit)) fehler.push(`${breite}: ${x}`);
+      const ruhig = ohne.head === mit.head && ohne.cursor !== null && mit.cursor !== null && Math.abs(ohne.cursor.l - mit.cursor.l) < 1 && Math.abs(ohne.cursor.t - mit.cursor.t) < 1;
+      pruefe(`${breite}: der Cursor springt beim Erscheinen`, ruhig);
+      // Pfeil rechts: das naechste Wort, der Rest bleibt umgebrochen direkt hinter dem Cursor.
+      await ARROW_RIGHT(cdp);
+      await sleep(200);
+      const wort = await umbruchLage(cdp);
+      pruefe(`${breite}: Pfeil rechts nahm ${wort.head - mit.head} Zeichen, Rest ${JSON.stringify(wort.ghost?.slice(0, 12))}`, wort.head === mit.head + 2 && wort.ghost === text.slice(2));
+      for (const x of umbruchFehler(wort)) fehler.push(`${breite} nach Pfeil: ${x}`);
+      await TAB(cdp);
+      await sleep(200);
+      const z = await zeile(cdp, 2);
+      const nach = await umbruchLage(cdp);
+      await bild(cdp, bilder, `umbruch-${breite}-tab`);
+      pruefe(`${breite}: Tab uebernahm nicht den ganzen Text (${JSON.stringify(z.slice(-30))})`, z.endsWith(text) && nach.ghost === null && nach.head === mit.head + text.length);
+      teile.push(`${breite} px: ${lageText(mit)}; Cursor ruhig ${String(ruhig)}; nach Pfeil ${lageText(wort)}; Tab bis ${nach.head - mit.head} von ${text.length} Zeichen`);
+    }
+    record("G23 Langer Vorschlag bricht um", fehler.length === 0, `${teile.join(" | ")}${fehler.length ? ` || FEHLER: ${fehler.join("; ")}` : ""}`);
+  } finally {
+    fake.setAntworten([]);
+    await cdp.evaluate(`app.vault.setConfig("baseFontSize", ${vorher.font ?? 16}); document.body.style.removeProperty("--font-text-size"); window.require("electron").remote.getCurrentWindow().setSize(${vorher.w}, ${vorher.h}); return true;`);
+    await sleep(400);
+  }
+}
+
+// ───────────────────────── G24: ausgefallener gewaehlter Endpunkt ─────────────────────────
+
+/** Aendert den Stand des Fake-Managers und meldet „changed“; eine unbekannte ID ist ein Fehler im Treiber. */
+async function aendereManager(cdp: Cdp, a: FakeAenderung): Promise<void> {
+  const r = await cdp.evaluate<FakeAenderungErgebnis & { fehler?: string }>(aendereAusdruck(a));
+  if (r.fehler !== undefined || r.unbekannt.length) throw new Error(`Fake-Manager: ${r.fehler ?? `unbekannte ID ${r.unbekannt.join(", ")}`}`);
+}
+/** Text des gewaehlten Eintrags im Endpunkt-Dropdown des echten Einstellungs-Tabs. */
+async function gewaehlterEintrag(cdp: Cdp): Promise<string | null> {
+  return (await cdp.evaluate<{ t: string | null }>(`
+    const s = app.setting;
+    s.open(); s.openTabById(${q(PLUGIN_ID)});
+    await new Promise((r) => setTimeout(r, 1200));
+    const host = s.activeTab && s.activeTab.id === ${q(PLUGIN_ID)} ? s.activeTab.containerEl : null;
+    const d = host ? host.querySelector("select[aria-label='Endpoint']") : null;
+    const t = d && d.selectedOptions[0] ? d.selectedOptions[0].textContent : null;
+    s.close();
+    return { t };
+  `)).t;
+}
+
+async function g24(cdp: Cdp, fake: FakeLlm, bilder: string | undefined): Promise<void> {
+  console.log("\nG24 · Ausgefallener gewaehlter Endpunkt: nichts wird gesendet, der Grund steht in der Statusleiste");
+  const teile: string[] = [];
+  const fehler: string[] = [];
+  const zaehler = (): number => fake.chat() + fake.comp();
+  const tippe = async (): Promise<number> => {
+    await warteRuhe(cdp, fake);
+    const n = zaehler();
+    await typeText(cdp, " ");
+    await sleep(1500); // laenger als delayMs plus Aufloesung: eine Anfrage haette sich gemeldet
+    return zaehler() - n;
+  };
+  try {
+    await installFakeManager(cdp, fake.url, true);
+    await waehleModell(cdp, CHAT_MODEL);
+    for (const [fall, satz] of [["disabled", "is switched off"], ["not-found", "no longer exists"], ["secret-missing", "key of the chosen endpoint is missing"]] as const) {
+      await installFakeManager(cdp, fake.url, true);
+      await oeffne(cdp, "Schreiben.md");
+      const vor = await tippe(); // Kontrolle: vor dem Ausfall geht die Anfrage hinaus
+      const modellVor = fake.letzte()?.model ?? null;
+      if ((await ghost(cdp)) !== null) await ESCAPE(cdp);
+      if (fall === "disabled") await aendereManager(cdp, { enabled: { smoke: false } });
+      else if (fall === "not-found") await aendereManager(cdp, { entferne: ["smoke"] });
+      else await cdp.evaluate(`app.plugins.plugins[${q(MANAGER_ID)}].api.materialize = async () => ({ error: "secret-missing" }); return true;`);
+      const n = await tippe();
+      const st = await statusKlassen(cdp);
+      const gh = await ghost(cdp);
+      if (fall === "disabled") await bild(cdp, bilder, "endpunkt-aus");
+      const eintrag = fall === "not-found" ? await gewaehlterEintrag(cdp) : undefined;
+      const ok = vor === 1 && modellVor === CHAT_MODEL && n === 0 && gh === null && st.cls.includes("is-warning") && (st.label ?? "").includes(satz) && (eintrag === undefined || eintrag === "chosen endpoint no longer exists");
+      if (!ok) fehler.push(fall);
+      teile.push(`${fall}: vorher ${vor} Anfrage(n) an ${modellVor ?? "-"}, nachher ${n}${n ? ` an ${fake.letzte()?.model ?? "-"}` : ""}, Status ${JSON.stringify(st.label)}${eintrag === undefined ? "" : `, Einstellungen zeigen ${JSON.stringify(eintrag)}`}`);
+      if (fall === "disabled") {
+        await aendereManager(cdp, { enabled: { smoke: true } });
+        const wieder = await tippe();
+        if (wieder !== 1 || fake.letzte()?.model !== CHAT_MODEL) fehler.push("wieder eingeschaltet");
+        teile.push(`wieder eingeschaltet: ${wieder} Anfrage(n) an ${fake.letzte()?.model ?? "-"}`);
+      }
+    }
+    // „Automatisch“ bleibt, wie es war: der Manager waehlt den naechsten eingeschalteten.
+    await installFakeManager(cdp, fake.url, true);
+    await setPluginSetting(cdp, PLUGIN_ID, "choice", {});
+    await aendereManager(cdp, { enabled: { smoke: false } });
+    await oeffne(cdp, "Schreiben.md");
+    const auto = await tippe();
+    if (auto !== 1 || fake.letzte()?.model !== ERSATZ_MODEL) fehler.push("Automatisch");
+    teile.push(`Automatisch: ${auto} Anfrage(n) an ${fake.letzte()?.model ?? "-"}`);
+    record("G24 Ausgefallener gewaehlter Endpunkt: nichts wird gesendet", fehler.length === 0, `${teile.join(" | ")}${fehler.length ? ` || FEHLER: ${fehler.join(", ")}` : ""}`);
+  } finally {
+    await schliesseEinstellungen(cdp);
+    await setPluginSetting(cdp, PLUGIN_ID, "choice", { endpointId: "smoke" });
+    await installFakeManager(cdp, fake.url);
+  }
+}
+
 async function g19(cdp: Cdp, fake: FakeLlm): Promise<void> {
   console.log("\nG19 · Kein Endpunkt: Klick oeffnet die Einstellungen, schaltet nicht um");
   await oeffne(cdp, "Schreiben.md");
@@ -989,6 +1160,8 @@ async function main(): Promise<void> {
     await gruppe(["G17"], async () => { await g17(c, f); await spur("G17"); });
     await gruppe(["G18"], async () => { await g18(c, f); await spur("G18"); });
     await gruppe(["G21", "G22"], async () => { await g21und22(c, f); await spur("G21/22"); });
+    await gruppe(["G23"], async () => { await g23(c, f, args.value("bilder")); await spur("G23"); });
+    await gruppe(["G24"], async () => { await g24(c, f, args.value("bilder")); await spur("G24"); });
     await gruppe(["G19"], async () => { await g19(c, f); await spur("G19"); });
     await gruppe(["G20"], async () => { await g20(c, f); await spur("G20"); });
     // Vim zuletzt: das Umschalten von vimMode laesst im laufenden Renderer Vim-Zustand zurueck

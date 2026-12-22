@@ -31,7 +31,7 @@ const DICHTE = 2;
 /** Schriftgroesse der Notiz. Die Breite des Notizbereichs richtet sich nach dem Kasten im fertigen Bild, damit der Text dort ueber 26 px bleibt. */
 const SCHRIFT = 28;
 const GHOST_MS = 60_000;
-/** So oft fragt der Treiber das Modell neu, bis ein Vorschlag ganz sichtbar ist: ein Vorschlag bricht nicht um (`white-space: pre`), ein zu langer waere rechts abgeschnitten. */
+/** So oft fragt der Treiber das Modell neu, bis ein Vorschlag ganz sichtbar ist: er bricht seit 0.9.0 um, die Pruefung bleibt als Netz. */
 const ANLAEUFE = 15;
 /** Weiter getippter Text am Ende von „Weekend in Lisbon“. Ab „In the evening we“ antwortet das Modell fast immer mit mehr als 50 Zeichen (30 von 30 Anlaeufen passten nicht in die Zeile). */
 const LISBON_WEITER = " go out for";

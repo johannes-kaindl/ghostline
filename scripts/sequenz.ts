@@ -80,7 +80,7 @@ const warteAufVorschlag = (stand: Stand) => async (k: AktionsKontext): Promise<v
     `);
     if (z.t !== letzter) { letzter = z.t; seit = Date.now(); }
     if (letzter.trim().length > 8 && !z.checking && Date.now() - seit > RUHE_MS) {
-      // Ein Vorschlag bricht nicht um; ein zu langer waere im Bild abgeschnitten. Der Lauf bricht ab und wird wiederholt, der Text wird nie bearbeitet.
+      // Ein Vorschlag bricht seit 0.9.0 um; ragt er trotzdem hinaus, waere er im Bild abgeschnitten. Dann bricht der Lauf ab und wird wiederholt, der Text wird nie bearbeitet.
       const passt = await k.evaluate<boolean>(`
         const e = document.querySelector(".workspace-leaf.mod-active .ghostline-ghost");
         return [...e.getClientRects()].every((r) => r.right <= e.closest(".cm-content").getBoundingClientRect().right + 1);
