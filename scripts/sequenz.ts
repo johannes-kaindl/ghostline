@@ -285,7 +285,7 @@ async function main(): Promise<void> {
     herk.vorschlag = stand.vorschlag;
     herk.wartezeit_ms = stand.wartezeitMs;
     herk.ghost_nach_tab = stand.ghostDanach;
-    const schrift = DUNKEL ? await sequenzSchrift(cdp, ".workspace-leaf.mod-active .cm-line", ergebnis.pixel_je_css) : {};
+    const schrift = DUNKEL ? await sequenzSchrift(cdp, ".workspace-leaf.mod-active .cm-line:last-child", ergebnis.pixel_je_css) : {};
     console.log(`✅ ${ergebnisSchreiben(outDir, { ...ergebnis, ...schrift })}`);
     console.log(`   ${messzeile(join(outDir, "sequenz.json"))}`);
     console.log(`   Vorschlag des Modells: ${JSON.stringify(stand.vorschlag)} (Wartezeit ${stand.wartezeitMs} ms)`);
