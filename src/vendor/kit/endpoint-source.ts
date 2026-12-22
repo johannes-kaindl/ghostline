@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/pure/endpoint-source.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.162.0, src/pure/endpoint-source.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { hydrateEndpointSecrets, resolveActiveEndpointConfig, type EndpointConfig } from "./endpoint_config";
 import type { SecretStore } from "./secrets";
 import { familyFromName, type BackendId, type FamilyId, type ModelFamilyId } from "./sampling-profiles";
@@ -53,6 +53,9 @@ export interface ApiEndpoint {
   transport?: EndpointTransport; shortcut?: ShortcutTransportConfig;
   /** Additiv: der Nutzer hat diesem Endpunkt erlaubt, den Schlüssel über http an einen fremden Rechner zu senden (Heimnetz). Fehlt = nein. */
   allowInsecureHttp?: boolean;
+  /** Additiv in API v1 (llm-endpoint-manager, Welle 49): „springt nie ein“. Ein Konsument, der selbst einen Ersatz sucht, überspringt den
+   *  Eintrag, außer er ist der erste der Fähigkeit oder ausdrücklich gewählt. Fehlt = nein. */
+  neverFallback?: boolean;
 }
 export interface ResolvedEndpoint {
   id: string; label: string; config: EndpointConfig; defaultModel?: string; backend?: BackendId; models?: ApiModelInfo[];
@@ -67,7 +70,8 @@ export interface LlmEndpointManagerApi {
   version: 1;
   list(filter?: ListFilter): ApiEndpoint[];
   get(id: string): ApiEndpoint | null;
-  resolve(capability: Capability, opts?: { caller?: string; transports?: EndpointTransport[] }): Promise<ResolvedEndpoint | ApiError>;
+  /** `substitute` (additiv, Welle 49): der Aufruf sucht Ersatz für eine nicht nutzbare Wahl; der Manager überspringt dann jeden Eintrag mit „springt nie ein“, auch den ersten. */
+  resolve(capability: Capability, opts?: { caller?: string; transports?: EndpointTransport[]; substitute?: boolean }): Promise<ResolvedEndpoint | ApiError>;
   materialize(id: string, opts?: { caller?: string; transports?: EndpointTransport[] }): Promise<ResolvedEndpoint | ApiError>;
   models(id: string, opts?: { force?: boolean }): Promise<string[] | ApiError>;
   /** Additiv in API v1 (llm-endpoint-manager seit b9849b2, `version` bleibt 1) und **optional**: wie `models()`, aber mit Erreichbarkeit. `models: []` mit `reachable: true` heißt „antwortet, gibt aber keine Liste
@@ -137,6 +141,10 @@ export interface EndpointSourceInput {
    *  ausdrückliche Wahl (`materialize`) und die wählbare Liste bleiben bei `transports`: so kennt „Automatisch“ einen Endpunkt nicht,
    *  den der Nutzer nur ausdrücklich wählen kann (`llm-connection` `transports.anthropic: "explicit"`). */
   autoTransports?: EndpointTransport[];
+  /** Kein Ersatz für eine ausdrückliche Wahl: liefert der Manager den Endpunkt aus `choice.endpointId` nicht (`disabled`, `not-found`, `secret-missing`), endet die Auflösung mit `config: null` und diesem
+   *  Grund, `manager.resolve` wird nicht gerufen. Vorgabe aus: dann springt der automatische Endpunkt ein und `reason` begleitet ihn. Für Konsumenten, die zusagen, dass Text nur an den gewählten Endpunkt
+   *  geht (ghostline). Ohne `choice.endpointId` („Automatisch“) wirkungslos. */
+  strictChoice?: boolean;
   backendOf?: (cfg: EndpointConfig) => Promise<BackendId | null>;
 }
 export interface EndpointSourceResult {
@@ -266,9 +274,11 @@ export async function resolveEndpointSource(
       if (!("error" in m)) {
         return finish({ kind: "manager", config: m.config, model: modelOf(input.choice, m.defaultModel) }, input, m);
       }
+      if (input.strictChoice === true) return finish({ kind: "manager", config: null, model: "", reason: m.error }, input, null);
       reason = m.error;   // verwaiste Wahl → automatisch weiter, Grund mitteilen
     }
-    const r = await manager.resolve(input.capability, autoOpts);
+    // Ersatz für eine Wahl: „springt nie ein“ gilt unabhängig vom Listenplatz.
+    const r = await manager.resolve(input.capability, reason ? { ...autoOpts, substitute: true } : autoOpts);
     if ("error" in r) {
       // Der Manager-`resolve` kennt nur `no-endpoint` (er überspringt abgeschaltete und schlüssellose Endpunkte still).
       // Hat der Nutzer einen Endpunkt ausdrücklich gewählt und DER scheiterte an etwas, das er abstellen kann, ist das

@@ -111,7 +111,7 @@ $ obsidian ghostline:endpoint format=json
 ```
 
 - **Was `toggle` außer seiner Antwort bewirkt:** Er nennt keine `paths`, weil keine Notiz angefasst wird; er speichert die Einstellungen des Plugins. Beim Ausschalten werden sichtbare Vorschläge in offenen Editoren verworfen. Solange die Vorschläge an sind, schickt das Tippen in einem Editor den Text um den Cursor an den Endpunkt, wie unter [How it works](#how-it-works) beschrieben.
-- **Was `endpoint` tut:** Er fragt den LLM Endpoint Manager auf demselben Weg wie eine Anfrage; Ghostline schickt dabei keinen Notiztext. Lässt sich der in Ghostline gewählte Endpunkt nicht nutzen und springt der automatische ein, sagt die Antwort das (`chosen_skipped`).
+- **Was `endpoint` tut:** Er fragt den LLM Endpoint Manager auf demselben Weg wie eine Anfrage; Ghostline schickt dabei keinen Notiztext. Ist der in Ghostline gewählte Endpunkt abgeschaltet, gelöscht oder ohne Schlüssel, ist die Antwort ein Fehler, der den Grund nennt: Es springt keiner für ihn ein, und Ghostline sendet nichts, bis er wieder geht oder du einen anderen wählst.
 - **Ohne Form an der Kommandozeile:** Übernehmen, nächstes Wort übernehmen, Verwerfen und „Suggest now“ brauchen Editor und Cursor.
 
 ## Configuration
@@ -122,7 +122,7 @@ $ obsidian ghostline:endpoint format=json
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| Endpunkt und Modell | keiner gewählt | Kommt vom LLM Endpoint Manager. „Automatisch“ lässt den Server das nehmen, was er geladen hat. |
+| Endpunkt und Modell | keiner gewählt | Kommt vom LLM Endpoint Manager. Ein gewählter Endpunkt ist der einzige, der benutzt wird; ist er abgeschaltet, gelöscht oder ohne Schlüssel, wird nichts gesendet. Bei „automatisch (erster erreichbarer)“ wählt der Manager den Endpunkt. „Automatisch“ beim Modell lässt den Server das nehmen, was er geladen hat. |
 | Suggestions | an | Schaltet Ghostline ein oder aus. |
 | Tab key | ganzen Vorschlag übernehmen | Ganzer Vorschlag, nächstes Wort oder nicht belegt. |
 | Request path | Automatisch | Automatisch, Chat oder FIM. |

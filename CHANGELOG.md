@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- `ghostline:endpoint` on the command line no longer has the field `chosen_skipped`: a chosen endpoint that cannot be used is now an error that names the reason.
+- Shared library update (obsidian-kit 0.162.0).
+
+### Fixed
+
+- When the endpoint you chose is switched off, deleted or has no key, Ghostline sends nothing. Before, your text went to the automatic endpoint instead, although the README promised it goes only to the one you chose. The status bar names the reason, and the settings show a deleted endpoint as such. With "automatic" nothing changes.
+- A suggestion that is wider than the line wraps instead of being cut off at the right edge.
+
 ## [0.8.3] — 2026-12-17
 
 ### Security

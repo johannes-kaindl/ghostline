@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/ghostline/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.162.0, src/apps/ghostline/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Die Befehle von Ghostline am Obsidian-CLI (Vertrag: code-kit `cli-contract`, Anmeldung: obsidian-kit `cli-actions`). Jede Aktion übersetzt nur: Der
  *  Schalter läuft über `setEnabled` wie Befehl, Statusleiste und Einstellungen, die Auflösung ist dieselbe wie vor jeder Anfrage. Die Texte sind Englisch
  *  und laufen nicht über die Sprachtexte des Plugins. Was am Vorschlag selbst hängt (annehmen, verwerfen, jetzt vorschlagen), braucht Editor und Cursor und
@@ -14,6 +14,7 @@ import { planSwitch, type SwitchPlan } from "../core/switch-plan";
 import type { GhostlineController } from "./controller";
 
 const MANAGER_HINT = "Ghostline takes its endpoint only from the LLM Endpoint Manager plugin.";
+const CHOSEN_HINT = "Ghostline sends nothing until the chosen endpoint works again or another one (or Automatic) is chosen in its settings.";
 
 /** Warum die Auflösung kein Ziel ergab. Weder Adresse noch Schlüssel gehen in die Meldung. */
 function noTarget(host: GhostlineController, source: EndpointSourceResult | null): CliActionError {
@@ -25,7 +26,7 @@ function noTarget(host: GhostlineController, source: EndpointSourceResult | null
   // Der Manager ist ein fremdes Plugin: ein unbekanntes Wort von dort wird nicht wiederholt, der Satz kommt aus dem Kit.
   const known = endpointErrorSentence(source.reason);
   const reason = known === undefined ? "no-endpoint" : source.reason;
-  return new CliActionError("not-found", `no endpoint: ${known ?? endpointErrorSentence("no-endpoint")} (${reason})`, MANAGER_HINT);
+  return new CliActionError("not-found", `no endpoint: ${known ?? endpointErrorSentence("no-endpoint")} (${reason})`, reason === "no-endpoint" ? MANAGER_HINT : CHOSEN_HINT);
 }
 
 /** Der Name, den der Manager dem Endpunkt gibt. Nur das Namensfeld: der Eintrag trägt auch die Adresse. */
@@ -43,8 +44,6 @@ async function endpoint(host: GhostlineController): Promise<CliOutcome> {
   const id = source?.endpointId;
   const name = endpointName(host, id);
   const model = cliStateText(target.model);
-  // Eine Wahl, die der Manager nicht liefern konnte, fällt auf „Automatisch“ zurück: das gehört in die Antwort.
-  const skipped = endpointErrorSentence(source?.reason) === undefined ? undefined : source?.reason;
   const where = name ?? id ?? "an endpoint without an id";
   return {
     summary: `The next suggestion request would go to ${where} with model ${model}.`,
@@ -53,13 +52,11 @@ async function endpoint(host: GhostlineController): Promise<CliOutcome> {
       ...(id === undefined ? [] : [`endpoint id: ${id}`]),
       `family: ${target.family ?? "unknown"}`,
       `backend: ${target.backend}`,
-      ...(skipped === undefined ? [] : [`the endpoint chosen in Ghostline was skipped, the automatic one is used: ${endpointErrorSentence(skipped)} (${skipped})`]),
     ],
     data: {
       ...(id === undefined ? {} : { endpoint_id: cliStateText(id) }),
       ...(name === undefined ? {} : { endpoint: name }),
       model, family: target.family, backend: target.backend,
-      ...(skipped === undefined ? {} : { chosen_skipped: skipped }),
     },
   };
 }

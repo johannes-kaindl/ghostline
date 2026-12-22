@@ -1,6 +1,7 @@
-// vendored from obsidian-kit@0.160.0, src/apps/ghostline/obsidian/status-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.162.0, src/apps/ghostline/obsidian/status-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { t } from "../../../kit/i18n";
 import { clipWithin } from "../../../kit/text-clip";
+import type { ApiErrorCode } from "../../../kit/endpoint-source";
 import type { StatusState } from "./status-item";
 
 /** Wendet einen Statuswechsel an. `enabled` kommt immer aus den Settings; `reason: undefined`
@@ -21,7 +22,11 @@ export function applyStatus(prev: StatusState, patch: Partial<StatusState>, enab
   return next;
 }
 
-/** „Kein Endpunkt“: der Grund ist schon übersetzt, der Klick öffnet die Einstellungen. */
-export function noEndpointPatch(): Partial<StatusState> {
-  return { kind: "warning", reason: t("status.noEndpoint"), ownAction: true };
+const CHOSEN_FAILED: Partial<Record<ApiErrorCode, string>> = {
+  disabled: "status.chosenDisabled", "not-found": "status.chosenGone", "secret-missing": "status.chosenNoKey",
+};
+
+/** „Kein Endpunkt“ oder der Grund, aus dem der gewählte ausfällt: schon übersetzt, der Klick öffnet die Einstellungen. */
+export function noEndpointPatch(reason?: ApiErrorCode): Partial<StatusState> {
+  return { kind: "warning", reason: t((reason && CHOSEN_FAILED[reason]) ?? "status.noEndpoint"), ownAction: true };
 }

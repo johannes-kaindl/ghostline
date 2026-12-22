@@ -20,7 +20,7 @@ Settings, with the groups as they appear in Settings → Ghostline and their def
 
 | Group | Setting | Default | Range or values |
 |---|---|---|---|
-| Endpoint | Endpoint and model | none chosen | taken from the LLM Endpoint Manager |
+| Endpoint | Endpoint and model | none chosen | taken from the LLM Endpoint Manager; a chosen endpoint is never replaced by another one |
 | Behavior | Suggestions | on | on or off |
 | Behavior | Tab key | Accept whole suggestion | whole suggestion, next word, not bound |
 | Behavior | Request path | Automatic | automatic, chat, FIM |
@@ -40,6 +40,7 @@ Each entry starts with what you see, then the cause and what to do.
 - **Nothing appears.** Suggestions only appear at the end of the current line, after a space or a punctuation mark, after the pause (300 ms by default), and not on an empty line, with a selection or several cursors, or inside frontmatter, code blocks, inline code, math or tables. Check that Suggestions is on (the status bar reads "Ghostline: on"). The command "Suggest now" asks on an empty line or when text follows the cursor.
 - **The note never gets a suggestion.** It may be excluded: check the patterns under Settings → Ghostline → Exclusions and the property `ghostline: false` in the note, see [Exclude notes](how-to/exclude-notes.md).
 - **Status bar: "No endpoint selected — click to open settings".** No endpoint is chosen. Install the LLM Endpoint Manager, add your server there, then choose endpoint and model under Settings → Ghostline → Endpoint.
+- **Status bar: "The chosen endpoint is switched off", "… no longer exists" or "The key of the chosen endpoint is missing", each with "nothing is sent".** Ghostline sends text only to the endpoint you chose and does not switch to another one. Switch the endpoint on or add its key in the LLM Endpoint Manager, or choose another one under Settings → Ghostline → Endpoint.
 - **Status bar: "Endpoint not reachable: …".** The server is not running or the address is wrong. Start the server and check the endpoint in the LLM Endpoint Manager. After an error Ghostline makes no automatic request for 10 seconds; "Suggest now" still works.
 - **Status bar: "Request timed out".** The model did not answer within 20 seconds. Load a smaller or faster model, or one that does not think.
 - **Status bar: "Empty responses — is the model thinking?" or "This model always thinks".** The model spends its answer on reasoning and returns no text. Choose a model without thinking, or check the thinking level in the Request section of the settings.

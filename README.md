@@ -111,7 +111,7 @@ $ obsidian ghostline:endpoint format=json
 ```
 
 - **What `toggle` does besides its answer:** it names no `paths` because no note is touched; it saves the plugin's settings. Turning off dismisses the suggestions visible in open editors. While suggestions are on, typing in an editor sends the text around the cursor to the endpoint, as described under [How it works](#how-it-works).
-- **What `endpoint` does:** it asks the LLM Endpoint Manager, the same way a request does; Ghostline sends no text of a note. If the endpoint chosen in Ghostline cannot be used and the automatic one steps in, the answer says so (`chosen_skipped`).
+- **What `endpoint` does:** it asks the LLM Endpoint Manager, the same way a request does; Ghostline sends no text of a note. If the endpoint chosen in Ghostline is switched off, deleted or has no key, the answer is an error that names the reason: nothing steps in for it, and Ghostline sends nothing until it works again or you choose another one.
 - **No command line form:** accept, accept next word, dismiss and "Suggest now" need an editor and a cursor.
 
 ## Configuration
@@ -122,7 +122,7 @@ $ obsidian ghostline:endpoint format=json
 
 | Setting | Default | What it does |
 |---|---|---|
-| Endpoint and model | none chosen | Taken from the LLM Endpoint Manager. "Automatic" lets the server use what it has loaded. |
+| Endpoint and model | none chosen | Taken from the LLM Endpoint Manager. A chosen endpoint is the only one used; if it is switched off, deleted or has no key, nothing is sent. With "automatic (first reachable)" the manager picks the endpoint. "Automatic" as the model lets the server use what it has loaded. |
 | Suggestions | on | Switches Ghostline on or off. |
 | Tab key | Accept whole suggestion | Whole suggestion, next word, or not bound. |
 | Request path | Automatic | Automatic, chat or FIM. |

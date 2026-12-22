@@ -25,7 +25,7 @@
 .okit-setting-status .okit-status-label { overflow-wrap: anywhere; }
 
 /* Ghostline — GHOSTLINE_CSS aus der App (src/vendor/kit-app/ghostline/styles.ts), nicht hier ändern; nur Theme-Variablen (UI-STANDARD §3). */
-.ghostline-ghost { color: var(--text-faint); pointer-events: none; white-space: pre; }
+.ghostline-ghost { color: var(--text-faint); pointer-events: none; white-space: pre-wrap; }
 .ghostline-status { display: inline-flex; align-items: center; gap: var(--size-4-1); cursor: pointer; }
 .ghostline-status-icon { display: inline-flex; }
 .ghostline-status.is-ok .ghostline-status-icon { color: var(--text-success); }

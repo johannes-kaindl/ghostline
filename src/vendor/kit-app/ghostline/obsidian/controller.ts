@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.162.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { MarkdownView, editorInfoField, type App, type Editor, type Plugin } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { getLang, t } from "../../../kit/i18n";
@@ -59,6 +59,8 @@ export class GhostlineController {
       caller: "ghostline",
       capability: "chat",
       managerOnly: true,
+      // Zusage der Doku: Text geht nur an den gewählten Endpunkt. Fällt er aus, wird nichts gesendet (Entscheidung Johannes 2026-12-22).
+      strictChoice: true,
       mode: "complete",
       maxTokens: MAX_TOKENS,
       // Inline-Vervollständigung braucht eine schnelle Antwort (ausdrücklich, nicht der JIT-Default).
@@ -82,7 +84,7 @@ export class GhostlineController {
     const deps: SessionDeps = {
       clock: realClock,
       settings: () => this.settings,
-      target: () => this.target(),
+      target: async () => { const { target, source } = await this.resolution(); return { target, ...(source?.reason ? { reason: source.reason } : {}) }; },
       invalidateTarget: () => { this.llm.invalidate(); },
       paths: (kind, template): CompletionPath => (kind === "fim" && template ? createFimPath(fim, template) : createChatPath(this.llm)),
       fileInfo: (view) => {
@@ -102,7 +104,7 @@ export class GhostlineController {
         error: (reason) => this.setStatus({ kind: "error", reason }),
         warning: (reason) => this.setStatus({ kind: "warning", reason }),
         idle: () => { if (this.statusState.kind === "checking") this.setStatus({ kind: "ok", reason: undefined }); },
-        noEndpoint: () => this.setStatus(noEndpointPatch()),
+        noEndpoint: (reason) => this.setStatus(noEndpointPatch(reason)),
       },
       // `facts` stammt aus der Modellantwort zur Notiz: nur auswerten, nie speichern oder loggen.
       // Nur der FIM-Pfad: der Chat-Pfad meldet über die Verbindung selbst (eine Sitzung, keine Doppelmeldung).

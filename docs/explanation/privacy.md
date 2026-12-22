@@ -27,6 +27,8 @@ Before the window is cut, the text (and the title) is scanned and these parts ar
 
 Only to the endpoint and model you chose in the settings, which the LLM Endpoint Manager provides. With a local server the text stays on your machine. Ghostline contacts no other address.
 
+If the chosen endpoint is switched off or deleted in the manager, or its key is missing, no other endpoint steps in: Ghostline sends nothing, and the status bar names the reason. If you leave the endpoint on "automatic (first reachable)", you leave the choice to the manager, and the text goes to the endpoint it picks, which can change when one of them is not reachable. Choose an endpoint if that matters to you.
+
 ## What is never stored
 
 `data.json` of the plugin holds the settings (on or off, Tab behaviour, request path, pause, context length, exclusion patterns, the chosen endpoint ID and model name, the sampling choices). It never holds an endpoint URL, an API key or any text that a model produced. Unknown fields in the file are dropped when it is read. The keys themselves are managed by the LLM Endpoint Manager in the Obsidian keychain.

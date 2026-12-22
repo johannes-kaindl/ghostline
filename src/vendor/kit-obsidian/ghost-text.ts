@@ -1,9 +1,9 @@
-// vendored from obsidian-kit@0.160.0, src/obsidian/ghost-text.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.162.0, src/obsidian/ghost-text.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /**
  * ghost-text — Geistertext im CM6-Editor: Zustandsfeld mit Widget am Cursor, Durchtippen, ganze oder wortweise Übernahme und die Tasten
  * dazu (Tab, Pfeil rechts, Escape). Wann ein Vorschlag entsteht und woher er kommt, bleibt beim Träger. Importiert `@codemirror/*`, steht
  * deshalb nicht in `obsidian/index`; der Träger führt die Pakete als `external`. Die Regel für die CSS-Klasse bringt der Träger mit, etwa
- * `.x-ghost { color: var(--text-faint); pointer-events: none; white-space: pre; }`. Aus der App `ghostline`.
+ * `.x-ghost { color: var(--text-faint); pointer-events: none; white-space: pre-wrap; }` (`pre` schneidet einen langen Vorschlag am Rand ab). Aus der App `ghostline`.
  */
 import { Annotation, Prec, StateEffect, StateField, type EditorState, type Extension, type TransactionSpec } from "@codemirror/state";
 import { Decoration, EditorView, keymap, WidgetType } from "@codemirror/view";

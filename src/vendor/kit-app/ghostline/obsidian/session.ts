@@ -1,7 +1,8 @@
-// vendored from obsidian-kit@0.160.0, src/apps/ghostline/obsidian/session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.162.0, src/apps/ghostline/obsidian/session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { ViewPlugin, type EditorView, type PluginValue, type ViewUpdate } from "@codemirror/view";
 import type { ClockPort } from "../../../kit-obsidian/clock";
 import type { EndpointConfig } from "../../../kit/endpoint_config";
+import type { ApiErrorCode } from "../../../kit/endpoint-source";
 import type { BackendId, FamilyId, ResponseFacts } from "../../../kit/sampling-profiles";
 import { t } from "../../../kit/i18n";
 import { errorMessage } from "../../../kit/error-message";
@@ -18,13 +19,14 @@ import { acceptSpec, ghostField, ghostOwn, setGhost } from "./ghost";
 import { STOP, completeParams, type CompletionPath } from "./paths";
 
 export interface Target { endpoint: EndpointConfig; model: string; family: FamilyId | null; backend: BackendId }
-export interface StatusSink { checking(): void; ok(lastFirstWordMs?: number): void; error(reason: string): void; warning(reason: string): void; noEndpoint(): void;
+export interface StatusSink { checking(): void; ok(lastFirstWordMs?: number): void; error(reason: string): void; warning(reason: string): void; noEndpoint(reason?: ApiErrorCode): void;
   /** Setzt „checking“ zurück, wenn eine Anfrage abgebrochen wurde und kein Ergebnis folgt. */
   idle(): void }
 export interface SessionDeps {
   clock: ClockPort;
   settings(): GhostlineSettings;
-  target(): Promise<Target | null>;
+  /** `reason`: warum es kein Ziel gibt (ein ausgefallener gewählter Endpunkt wird nie ersetzt). */
+  target(): Promise<{ target: Target | null; reason?: ApiErrorCode }>;
   invalidateTarget(): void;
   paths(kind: "chat" | "fim", template: FimTemplate | null): CompletionPath;
   fileInfo(view: EditorView): { path: string; title: string } | null;
@@ -182,9 +184,9 @@ export class GhostSession implements PluginValue {
     const stale = () => this.destroyed || requestId !== this.state.requestId || this.state.phase === "idle" || this.state.phase === "waiting";
     try {
       const s = this.deps.settings();
-      const target = await this.deps.target();
+      const { target, reason } = await this.deps.target();
       if (stale()) return;
-      if (!target) { this.result(); this.deps.status.noEndpoint(); this.dispatch({ type: "request-failed", requestId }); return; }
+      if (!target) { this.result(); this.deps.status.noEndpoint(reason); this.dispatch({ type: "request-failed", requestId }); return; }
       const info = this.deps.fileInfo(this.view);
       const ctx = buildContext({ title: info?.title ?? "", docText: this.view.state.doc.toString(), cursor, maxBefore: s.contextChars, maxAfter: AFTER_CHARS });
       const choice = choosePath(s.requestPath, target.model);
