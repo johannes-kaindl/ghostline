@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.159.2, src/apps/ghostline/obsidian/ghost.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/ghostline/obsidian/ghost.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { createGhostText } from "../../../kit-obsidian/ghost-text";
 
 /** Geistertext von Ghostline (Kit `obsidian/ghost-text`); die Klasse steht in `styles.ts`. */

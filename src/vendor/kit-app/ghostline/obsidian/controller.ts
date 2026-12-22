@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.159.2, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { MarkdownView, editorInfoField, type App, type Editor, type Plugin } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { getLang, t } from "../../../kit/i18n";
@@ -153,6 +153,21 @@ export class GhostlineController {
     this.plugin.register(onEndpointManagerChanged(this.app, () => { this.llm.invalidate(); }));
 
     this.cli = registerGhostlineCli(this.plugin, this);
+  }
+
+  /** data.json kam von außen (Sync): derselbe Prüfweg wie beim Start; abhängige Zustände und der Einstellungs-Tab ziehen nach. */
+  reloadSettings(data: Record<string, unknown>): void {
+    Object.assign(this.settings, normalizeSettings(data));
+    this.exclusions.invalidate();
+    this.llm.invalidate();
+    this.status.setVisible(this.settings.showStatusBar);
+    this.setStatus({});
+    if (!this.settings.enabled) {
+      this.app.workspace.iterateAllLeaves((leaf) => {
+        if (leaf.view instanceof MarkdownView) { const v = viewOf(leaf.view.editor); if (v) sessionOf(v)?.dismiss(); }
+      });
+    }
+    this.settingTab?.update();
   }
 
   async saveSettings(): Promise<void> {

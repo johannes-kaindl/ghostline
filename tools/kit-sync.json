@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.159.2"
+      "ref": "0.160.0"
     },
     "code-kit": {
-      "ref": "0.129.2"
+      "ref": "0.131.0"
     }
   },
   "targets": [
@@ -62,7 +62,8 @@
         "string-list",
         "text-anchor",
         "validate-input",
-        "word-diff"
+        "word-diff",
+        "race-abort"
       ]
     },
     {
@@ -85,7 +86,8 @@
         "ghost-text",
         "output-target",
         "shared-settings",
-        "vault-path"
+        "vault-path",
+        "endpoint-origin"
       ],
       "rewrite": [
         [
@@ -145,7 +147,8 @@
         "settings-overview",
         "completion-client",
         "ghost-text",
-        "shared-settings"
+        "shared-settings",
+        "external-settings"
       ],
       "rewrite": [
         [

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.159.2, src/obsidian/completion-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/obsidian/completion-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Schmaler Client für `/v1/completions` mit Roh-Prompt (FIM, Ghost-Text): Stream, Wiederholung ohne Stream nach `StreamNetworkError`, Fehler als Wert. Für Chat mit
  *  Nachrichten, Werkzeugen, Fristen und Schwärzung ist `chat-client` da.
  *
@@ -7,6 +7,7 @@
  *
  *  Herkunft (Welle 48, E11): ghostline `obsidian/fim-client.ts`, unverändert bis auf die Namen (`Fim…` → `Completion…`). */
 import { errorMessage } from "../kit/error-message";
+import { normalizeModelChars } from "../kit/llm-answer";
 import type { ChatTiming, SseTransport } from "./chat-client";
 import type { ClockPort } from "./clock";
 import { authHeaders, EndpointInsecureError, type EndpointConfig } from "../kit/endpoint_config";
@@ -23,6 +24,8 @@ export interface CompletionRequest {
   params: Record<string, unknown>;
   stop: string[];
   signal: AbortSignal;
+  /** Ersetzt U+2011 und U+202F durch `-` und Leerzeichen (code-kit `normalizeModelChars`), wie `chat-client`. Vorgabe an: die Vervollständigung ist neuer Text und landet in Notizen. */
+  normalizeChars?: boolean;
   /** Bekommt bei jedem Zuwachs den ganzen bisherigen Text. */
   onText(full: string): void;
 }
@@ -39,12 +42,12 @@ function httpDetail(status: number, raw: string, bodyMayBeSuccess = false): stri
 }
 
 /** `choices[0].text` aus einem nicht gestreamten Körper; `null`, wenn keine Completion. */
-function readCompletion(raw: string): { text: string; finishReason?: string } | null {
+function readCompletion(raw: string, clean: (t: string) => string): { text: string; finishReason?: string } | null {
   try {
     const j = JSON.parse(raw) as { choices?: { text?: unknown; finish_reason?: unknown }[] };
     const c0 = j.choices?.[0];
     if (typeof c0?.text !== "string") return null;
-    return { text: c0.text, ...(typeof c0.finish_reason === "string" && c0.finish_reason ? { finishReason: c0.finish_reason } : {}) };
+    return { text: clean(c0.text), ...(typeof c0.finish_reason === "string" && c0.finish_reason ? { finishReason: c0.finish_reason } : {}) };
   } catch { return null; }
 }
 
@@ -63,13 +66,14 @@ export function createCompletionClient(opts: { transport: SseTransport; fallback
         headers = authHeaders(req.endpoint.apiKey, { url: req.endpoint.url, allowInsecureHttp: req.endpoint.allowInsecureHttp });
       } catch (e) {
         if (!(e instanceof EndpointInsecureError)) throw e;
-        return { ok: false, kind: "network", detail: "the key of this endpoint is not sent unencrypted; allow it for this endpoint in the LLM Endpoint Manager", partial: "", timing: timing() };
+        return { ok: false, kind: "network", detail: "the key of this endpoint is not sent unencrypted; allow it in the settings of this endpoint", partial: "", timing: timing() };
       }
       const body = (stream: boolean): Record<string, unknown> => {
         const b: Record<string, unknown> = { model: req.model, prompt: req.prompt, stream, stop: req.stop };
         for (const [k, v] of Object.entries(req.params)) if (!RESERVED.has(k)) b[k] = v;
         return b;
       };
+      const clean = (t: string): string => (req.normalizeChars === false ? t : normalizeModelChars(t));
       let full = "";
       let raw = "";
       let buffer = "";
@@ -80,7 +84,7 @@ export function createCompletionClient(opts: { transport: SseTransport; fallback
         buffer = p.rest;
         if (!sawSse && /^\s*data:/m.test(text.slice(0, text.length - p.rest.length))) sawSse = true;
         if (p.finishReason && finishReason === undefined) finishReason = p.finishReason;
-        if (p.text.length > 0) { full += p.text.join(""); req.onText(full); }
+        if (p.text.length > 0) { full += clean(p.text.join("")); req.onText(full); }
       };
       const onChunk = (chunk: string): void => {
         if (firstChunkAt === undefined) firstChunkAt = clock.now();
@@ -92,7 +96,7 @@ export function createCompletionClient(opts: { transport: SseTransport; fallback
         if (status < 200 || status >= 300) return { ok: false, kind: "http", status, detail: httpDetail(status, raw), partial: full, timing: timing() };
         digest(buffer + "\n");
         if (!sawSse && raw.trim() !== "") {
-          const done = readCompletion(raw);
+          const done = readCompletion(raw, clean);
           if (done === null) return { ok: false, kind: "http", status, detail: httpDetail(status, raw, true), partial: "", timing: timing() };
           req.onText(done.text);
           return { ok: true, text: done.text, ...(done.finishReason ? { finishReason: done.finishReason } : {}), timing: timing() };
@@ -106,7 +110,7 @@ export function createCompletionClient(opts: { transport: SseTransport; fallback
           try {
             const status = await opts.fallbackTransport.postStream(url, body(false), headers, (t) => { text += t; }, req.signal);
             if (status < 200 || status >= 300) return { ok: false, kind: "http", status, detail: httpDetail(status, text), partial: "", timing: timing() };
-            const done = readCompletion(text);
+            const done = readCompletion(text, clean);
             if (done === null) return { ok: false, kind: "http", status, detail: httpDetail(status, text, true), partial: "", timing: timing() };
             req.onText(done.text);
             return { ok: true, text: done.text, ...(done.finishReason ? { finishReason: done.finishReason } : {}), timing: timing() };
