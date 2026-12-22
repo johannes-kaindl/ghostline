@@ -31,6 +31,8 @@ const MODEL = "qwen2.5-coder-7b";
 const DICHTE = 2;
 /** Schriftgroesse der Notiz. Die Breite des Notizbereichs richtet sich nach dem Kasten im fertigen Bild, damit der Text dort ueber 26 px bleibt. */
 const SCHRIFT = 28;
+/** `ergebnis` fuellt das groesste Fenster allein: mit 28 blieb die untere Haelfte leer. */
+const SCHRIFT_ERGEBNIS = 34;
 const GHOST_MS = 60_000;
 /** So oft fragt der Treiber das Modell neu, bis ein Vorschlag ganz sichtbar ist: er bricht seit 0.9.0 um, die Pruefung bleibt als Netz. */
 const ANLAEUFE = 15;
@@ -59,11 +61,12 @@ async function taste(cdp: Cdp, key: string, code: number): Promise<void> {
 const ghostText = (cdp: Cdp): Promise<string> => cdp.evaluate<string>(`return document.querySelector(${JSON.stringify(GHOST)})?.textContent ?? "";`);
 
 /** Notiz auf den Stand der Fixture zuruecksetzen, oeffnen, den Notizbereich auf `breite` × `hoehe` CSS-Pixel bringen, Cursor ans Ende. */
-async function notizBereit(cdp: Cdp, pfad: string, breite: number, hoehe: number): Promise<void> {
+async function notizBereit(cdp: Cdp, pfad: string, breite: number, hoehe: number, schrift = SCHRIFT): Promise<void> {
   const inhalt = readFileSync(join(cwd(), FIXTURE, pfad), "utf-8");
   if (!(await openExisting(cdp, pfad, "source"))) throw new Error(`Notiz ${pfad} nicht zu oeffnen`);
   await closeExtraLeaves(cdp);
   await bereichSetzen(cdp, breite, hoehe);
+  await cdp.evaluate(`document.body.style.setProperty("--font-text-size", "${schrift}px"); return true;`);
   await cdp.evaluate(`
     const ed = app.workspace.activeEditor.editor;
     ed.setValue(${JSON.stringify(inhalt)});
@@ -119,7 +122,7 @@ let paar: { text: string; ghost: string } | null = null;
 const MOTIVE: Motiv<Cdp>[] = [
   {
     name: "ergebnis", mobil: false, hauptstelle: GHOST,
-    async run(cdp) { await notizBereit(cdp, "Weekend in Lisbon.md", 650, 680); await vorschlag(cdp); return bereich(cdp); },
+    async run(cdp) { await notizBereit(cdp, "Weekend in Lisbon.md", 650, 680, SCHRIFT_ERGEBNIS); await vorschlag(cdp); return bereich(cdp); },
   },
   {
     name: "vorher", mobil: false, hauptstelle: GHOST,

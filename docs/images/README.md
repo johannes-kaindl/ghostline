@@ -67,7 +67,7 @@ The working tree must be clean (the recorded commit has to describe the state); 
 
 The pictures for the Obsidian store and the README clip are composed in clipwerk from recordings of this repo. `scripts/listing.ts` (`npm run listing`) makes the stills, `npm run sequenz -- --dunkel` the sequence. Neither touches the images above; the output (`out/listing/`) is not tracked, and next to each picture lies a JSON file with its size, the font size of the main spot, commit, versions and date.
 
-Same vault, same model and same rules as the README images: the ghost text is the model's own answer. A long suggestion wraps (since 0.9.0). One that makes no sense, or that does not fit the note area as a whole, is requested again, never edited. The narrow recordings use **Project ideas**, whose text is short. State: default theme in dark, no sidebars, no ribbon, no status bar, note font 28 px (sequence 34 px), two image pixels per CSS pixel.
+Same vault, same model and same rules as the README images: the ghost text is the model's own answer. A long suggestion wraps (since 0.9.0). One that makes no sense, or that does not fit the note area as a whole, is requested again, never edited. The narrow recordings use **Project ideas**, whose text is short. State: default theme in dark, no sidebars, no ribbon, no status bar, note font 28 px (`ergebnis` and the sequence 34 px), two image pixels per CSS pixel.
 
 | Recording | Must show |
 |---|---|
