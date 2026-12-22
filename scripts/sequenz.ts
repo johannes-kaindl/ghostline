@@ -17,6 +17,7 @@
  * # Zweitinstanz starten (Profil, .asar, obsidian.json, Lock) — siehe docs/images/README.md § Rezept
  * npm run sequenz -- --port 9361                  # --port ist Pflicht, es gibt keinen Standardport
  * npm run sequenz -- --port 9361 --sequenz lisbon-tippen --out out/sequenz
+ * npm run sequenz -- --port 9361 --dunkel         # Fassung fuer den Clip auf heller Buehne: dunkel, ohne Statusleiste, grosse Schrift, nach out/listing/
  * ```
  *
  * Ergebnis: `out/sequenz/<name>/` (Einzelbilder, eingaben.jsonl, sequenz.json; gitignored). Der Arbeitsbaum muss sauber sein,
@@ -30,6 +31,7 @@ import { argv, cwd } from "node:process";
 
 import { Vorbedingung } from "../../../tools/obsidian-cdp/bilanz.js";
 import { attachTo, bereiteInstanzVor, clearNotices, closeExtraLeaves, openExisting, pollUntil, requireVisible, setAppConfig, type Cdp } from "../../../tools/obsidian-cdp/cdp.js";
+import { dunkelBereit } from "../../../tools/obsidian-cdp/listing.js";
 import { boxAround, setWindowSize, type Rect } from "../../../tools/obsidian-cdp/shot.js";
 import { type AktionsKontext, type Schritt } from "../../../tools/obsidian-cdp/sequenz.js";
 import { aufnehmen, ergebnisSchreiben, messzeile } from "../../../tools/obsidian-cdp/sequenz-aufnahme.js";
@@ -48,6 +50,10 @@ const GHOST_MS = 60_000;
 const RUHE_MS = 1500;
 /** Schriftgroesse des Editors: im Clip wird das Bild verkleinert, bei 16 px lag das Ruhebild unter der Lesegrenze (clipwerk BEFUND). */
 const SCHRIFT = 20;
+/** `--dunkel`: Notizbereich 1000 × 480 (Fenster im Clip rund 2,1 zu 1) und Schrift 34, im Clip rund 57 px; der Text fuellt so den Bereich. */
+const DUNKEL = argv.includes("--dunkel");
+const DUNKEL_SCHRIFT = 34;
+const DUNKEL_BEREICH = { breite: 1000, hoehe: 480 };
 const ANSCHLAG = 0.1;
 const VORHALT = 0.8;
 
@@ -74,6 +80,12 @@ const warteAufVorschlag = (stand: Stand) => async (k: AktionsKontext): Promise<v
     `);
     if (z.t !== letzter) { letzter = z.t; seit = Date.now(); }
     if (letzter.trim().length > 8 && !z.checking && Date.now() - seit > RUHE_MS) {
+      // Ein Vorschlag bricht nicht um; ein zu langer waere im Bild abgeschnitten. Der Lauf bricht ab und wird wiederholt, der Text wird nie bearbeitet.
+      const passt = await k.evaluate<boolean>(`
+        const e = document.querySelector(".workspace-leaf.mod-active .ghostline-ghost");
+        return [...e.getClientRects()].every((r) => r.right <= e.closest(".cm-content").getBoundingClientRect().right + 1);
+      `);
+      if (DUNKEL && !passt) throw new Vorbedingung(`Vorschlag ist rechts abgeschnitten: ${JSON.stringify(letzter)}. Lauf wiederholen.`);
       stand.vorschlag = letzter;
       // Wartezeit ohne die Ruhefrist: ab dem Bild nach dem Leerzeichen bis zum letzten Wechsel des Ghost-Textes.
       stand.wartezeitMs = seit - t0;
@@ -184,7 +196,7 @@ async function herkunft(cdp: Cdp, unsauber: string[]): Promise<Record<string, un
   if (!obsidian) throw new Vorbedingung(`Obsidian-Version nicht aus dem Fenstertitel lesbar (${JSON.stringify(await cdp.evaluate<string>("return document.title;"))}).`);
   return {
     repo: "ghostline", commit, unsauber, plugin_version: manifest.version, license: "AGPL-3.0-or-later",
-    manager_version: manager.version, modell: MODEL, endpunkt: "LM Studio, lokal", theme: "Standard (Obsidian)", schrift_px: SCHRIFT,
+    manager_version: manager.version, modell: MODEL, endpunkt: "LM Studio, lokal", theme: DUNKEL ? "Standard dunkel (Obsidian)" : "Standard (Obsidian)", schrift_px: DUNKEL ? DUNKEL_SCHRIFT : SCHRIFT,
     obsidian_version: obsidian, fixture: "docs/images/fixture",
     inhalt: "Fixture-Notiz, Text des Vorschlags: Antwort des Modells",
   };
@@ -207,7 +219,7 @@ async function main(): Promise<void> {
     process.exitCode = 2;
     return;
   }
-  const outDir = join(REPO_ROOT, arg("out", "out/sequenz") as string, sequenz.name);
+  const outDir = join(REPO_ROOT, arg("out", DUNKEL ? "out/listing" : "out/sequenz") as string, sequenz.name);
   const unsauber = arbeitsbaumUnsauber();
   if (unsauber.length > 0 && !argv.includes("--herkunft-unsauber")) {
     console.error(`⛔ Arbeitsbaum unsauber — die Herkunft (Commit) wuerde den Stand nicht beschreiben:\n   ${unsauber.join("\n   ")}\n   Erst committen; nur fuer Messlaeufe: --herkunft-unsauber.`);
@@ -231,22 +243,42 @@ async function main(): Promise<void> {
     if (!da) throw new Vorbedingung("Ghostline und/oder llm-endpoint-manager sind nicht geladen (Restricted Mode? Vertrauensdialog?).");
     await setWindowSize(cdp, FENSTER_BREITE, FENSTER_HOEHE);
     await sleep(800);
-    await setzeSchrift(cdp, SCHRIFT);
+    if (DUNKEL) {
+      await cdp.evaluate(`app.vault.setConfig("showRibbon", false); return true;`);
+      await dunkelBereit(cdp, { schriftPx: DUNKEL_SCHRIFT });
+    } else await setzeSchrift(cdp, SCHRIFT);
+    if (DUNKEL) {
+      const inhalt = readFileSync(join(REPO_ROOT, "docs/images/fixture/notes", sequenz.notiz), "utf-8");
+      await cdp.evaluate(`await app.vault.modify(app.vault.getAbstractFileByPath(${JSON.stringify(sequenz.notiz)}), ${JSON.stringify(inhalt)}); return true;`);
+      await sleep(500);
+    }
     await notizBereit(cdp, sequenz.notiz, sequenz.kuerzen);
+    if (DUNKEL) {
+      const rand = await cdp.evaluate<{ x: number; y: number }>(`
+        const r = app.workspace.activeLeaf.view.contentEl.getBoundingClientRect();
+        return { x: window.innerWidth - r.width, y: window.innerHeight - r.height };
+      `);
+      await setWindowSize(cdp, Math.round(rand.x + DUNKEL_BEREICH.breite), Math.round(rand.y + DUNKEL_BEREICH.hoehe));
+      await sleep(600);
+    }
     const vorher = await dokumentText(cdp);
     await clearNotices(cdp);
     await sleep(300);
 
-    const roh = await boxAround(cdp, [".workspace-leaf.mod-active .cm-editor", ".status-bar"], 8);
+    const roh = DUNKEL
+      ? await boxAround(cdp, [".workspace-leaf.mod-active .view-content"])
+      : await boxAround(cdp, [".workspace-leaf.mod-active .cm-editor", ".status-bar"], 8);
     if (!roh) throw new Vorbedingung("Zuschnitt (Editor + Statusleiste) nicht bestimmbar.");
     // Das Polster darf nicht ueber das Fenster hinausragen: dort entsteht ein schwarzer Streifen (gemessen 2026-11-05, 8 px).
     const fenster = await cdp.evaluate<{ w: number; h: number }>("return { w: window.innerWidth, h: window.innerHeight };");
     const clip: Rect = { x: roh.x, y: roh.y, width: Math.min(roh.width, fenster.w - roh.x), height: Math.min(roh.height, fenster.h - roh.y) };
 
+    // `scale` kommt auf die Bildschirmdichte obendrauf (Bruecke README § Aufnahmen fuer Store-Bilder): dunkel genau zwei Bildpixel je CSS-Pixel.
+    const dpr = await cdp.evaluate<number>("return window.devicePixelRatio;");
     const stand: Stand = { vorschlag: "", wartezeitMs: null, ghostDanach: "" };
     const herk = await herkunft(cdp, unsauber);
     const ergebnis = await aufnehmen(cdp, sequenz.name, sequenz.schritte(stand), {
-      outDir, modus: "schritt", clip, scale: 2, anschlag: ANSCHLAG, vorhalt: VORHALT, herkunft: herk,
+      outDir, modus: "schritt", clip, scale: DUNKEL ? 2 / dpr : 2, anschlag: ANSCHLAG, vorhalt: VORHALT, herkunft: herk,
     });
     const fehler = await sequenz.soll(cdp, stand, vorher);
     if (fehler) throw new Vorbedingung(`Sequenz ${sequenz.name} hat nicht gewirkt: ${fehler}`);

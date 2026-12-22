@@ -8,5 +8,6 @@ data.json
 .latency.mjs
 .superpowers/
 .sequenz.mjs
+.listing.mjs
 out/
 .shots.mjs
