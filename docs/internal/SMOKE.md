@@ -1,3 +1,9 @@
+---
+plugin: ghostline
+bereich: internal
+summary: "Der Treiber scripts/gui-smoke.ts fährt die Prüfpunkte G1 bis G24 gegen eine Obsidian-Zweitinstanz (eigenes Profil, eigener Port 9396, CDP-Lock für diesen Port)."
+---
+
 # GUI-Smoke Ghostline
 
 Der Treiber `scripts/gui-smoke.ts` fährt die Prüfpunkte G1 bis G24 gegen eine Obsidian-Zweitinstanz (eigenes Profil, eigener Port 9396, CDP-Lock für diesen Port). Das Rezept steht im Kopf der Datei. Der LLM-Server ist der zentrale Stub (`tools/obsidian-cdp/llm-stub.ts`, mit FIM-Route; `startFakeLlm` im Treiber ist nur eine dünne Hülle darüber) und der Fake-Manager kommt aus der Brücke (`installFakeManager`/`entferneFakeManager`); es fließt kein echter Schlüssel und keine echte URL. Der Treiber baut den Manager-Slot am Ende auch bei Abbruch ab und prüft ihn gegen den Zustand vor dem Lauf (CORE-TEST-21).

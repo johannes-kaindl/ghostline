@@ -1,3 +1,9 @@
+---
+plugin: ghostline
+bereich: explanation
+summary: "Ghostline sends text from the note you are writing to one LLM endpoint."
+---
+
 # What goes to the model
 
 Ghostline sends text from the note you are writing to one LLM endpoint. This page lists exactly what, where to, what is kept on disk and where the protection ends.

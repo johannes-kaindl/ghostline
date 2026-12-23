@@ -1,3 +1,9 @@
+---
+plugin: ghostline
+bereich: how-to
+summary: "Ghostline never sends anything from an excluded note and shows no suggestions there."
+---
+
 # Exclude notes
 
 Ghostline never sends anything from an excluded note and shows no suggestions there.

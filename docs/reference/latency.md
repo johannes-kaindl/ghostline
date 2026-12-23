@@ -1,3 +1,9 @@
+---
+plugin: ghostline
+bereich: reference
+summary: "Measured time to the first word of a suggestion for the models tested."
+---
+
 # Latency of the models measured
 
 Time to the first word of a suggestion, measured with `npm run latency -- --endpoint http://127.0.0.1:1234 --models <id> --runs 5` against LM Studio (MLX builds) on an Apple Silicon Mac, with the request the plugin really sends (sampling from the kit table, mode "complete", `max_tokens` 40 or the family reserve, stop at the first line break). "Cold" is the first request after loading, "warm" are the following ones. The goal for a suggestion is 500 ms.
