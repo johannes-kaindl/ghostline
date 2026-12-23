@@ -56,4 +56,4 @@ Befunde und Entscheidungen stehen im Cockpit `25_Coding/obsidian-plugins/ghostli
 
 ## UI-Abweichungen
 
-- **stream-area** — Grund: Teilantworten erscheinen als CM6-Ghost-Text am Cursor (Streaming-Antwortbereich laut UI-STANDARD §8 trägt Reasoning-Details, Tail, Phasenzeile, Abbruchknopf und Scroll-Folgen), die es in einem Editor-Ghost-Text nicht gibt; Abbruch ist Tippen oder Escape. — gilt-solange: `src/vendor/kit-app/ghostline/obsidian/ghost-field.ts` enthaelt `class GhostWidget extends WidgetType`
+- **stream-area** — Grund: Teilantworten erscheinen als CM6-Ghost-Text am Cursor (Streaming-Antwortbereich laut UI-STANDARD §8 trägt Reasoning-Details, Tail, Phasenzeile, Abbruchknopf und Scroll-Folgen), die es in einem Editor-Ghost-Text nicht gibt; Abbruch ist Tippen oder Escape. — gilt-solange: `src/vendor/kit-obsidian/ghost-text.ts` enthaelt `class GhostWidget extends WidgetType`
