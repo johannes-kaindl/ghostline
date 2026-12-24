@@ -2,7 +2,7 @@
 
 ## Project character
 
-Ghostline ist ein Obsidian-Plugin (ID `ghostline`, desktop-only, `minAppVersion` 1.15.1): Inline-Ghost-Text-Vervollständigung für die aktuelle Zeile, betrieben von einem lokalen LLM; Tab übernimmt den Vorschlag. Spec und Plan liegen im Cockpit `25_Coding/obsidian-plugins/ghostline/_SDD/`. Dach-Regeln (Kit-first, Zuständigkeit, UI-STANDARD): `../../AGENTS.md`.
+Ghostline ist ein Obsidian-Plugin (ID `ghostline`, desktop-only, `minAppVersion` 1.16.2): Inline-Ghost-Text-Vervollständigung für die aktuelle Zeile, betrieben von einem lokalen LLM; Tab übernimmt den Vorschlag. Spec und Plan liegen im Cockpit `25_Coding/obsidian-plugins/ghostline/_SDD/`. Dach-Regeln (Kit-first, Zuständigkeit, UI-STANDARD): `../../AGENTS.md`.
 
 Zuständigkeit: Ghostline besitzt die Zeilenvervollständigung im Editor. Endpunkte, Schlüssel und Modell-Listen gehören dem `llm-endpoint-manager`, Retrieval `vault-rag`, das offene Gespräch Koda. Ghostline baut davon nichts nach.
 
@@ -13,7 +13,7 @@ Zuständigkeit: Ghostline besitzt die Zeilenvervollständigung im Editor. Endpun
 - Kit-Code liegt vendored unter `src/vendor/` und `tests/vendor/` (Konfiguration `tools/kit-sync.json`, Aufruf `bash tools/sync-kit.sh`, Prüfung mit `--check`); nie von Hand editiert; der Stand der Pins steht nur in der Konfiguration.
 - Obsidian-CLI (Stand 2026-12-04): `ghostline:status`, `ghostline:endpoint`, `ghostline:toggle` aus `src/vendor/kit-app/ghostline/obsidian/cli.ts`, angemeldet nur über die Kit-Hilfe; Beweisplan unter `~/tmp/obsidian-shell-stufe-2/beweis/ghostline/`, Beispiele im README § „Command line“.
 - Settings gehen ausschließlich durch `normalizeSettings` (`src/vendor/kit-app/ghostline/core/settings.ts`): code-kit `validateSettings` als Whitelist (Fremdfelder fallen weg), Zahlen geklemmt, nie eine URL oder ein Schlüssel in `data.json`.
-- Endpunkt, Token und Modell-Liste kommen vom `llm-endpoint-manager` über das Kit-Modul `endpoint-source`; Schlüssel liegen im Obsidian-Schlüsselbund. `minAppVersion` 1.15.1 ist der Dach-Floor (aktuelle öffentliche Obsidian-Version) und der Floor der vendorten Kit-Dateien ab 0.116.0.
+- Endpunkt, Token und Modell-Liste kommen vom `llm-endpoint-manager` über das Kit-Modul `endpoint-source`; Schlüssel liegen im Obsidian-Schlüsselbund. `minAppVersion` 1.16.2 ist der Dach-Floor (aktuelle öffentliche Obsidian-Version) und der Floor der vendorten Kit-Dateien ab 0.116.0.
 - Sampling schreibt das Plugin nie fest: `completeParams` (`src/vendor/kit-app/ghostline/obsidian/paths.ts`) löst die FIM-Werte aus der Kit-Tabelle `sampling-profiles`, Modus `complete`; der Chat-Pfad bekommt sie von der Kit-Verbindung (`createLlmConnection`, `managerOnly`, `llm.complete`). Keine feste Temperatur im Plugin-Code. Der FIM-Pfad meldet über `llm.session` (`recordRequest`, `report`), der Chat-Pfad über die Verbindung selbst, damit es eine Sitzung gibt.
 - Zwei Anfragewege hinter einer Schnittstelle (`CompletionPath`): Chat über den Kit-Chat-Client, FIM über den eigenen schmalen Client `src/vendor/kit-app/ghostline/obsidian/fim-client.ts` (reguläres Kit-Modul erst ab dem zweiten Konsumenten). FIM gibt es nur für Familien mit gemessenem Eintrag in `FIM_TEMPLATES` (aktuell Qwen2.5-Coder).
 - Die Session erzwingt die Gesamtfrist je Anfrage selbst (`REQUEST_DEADLINE_MS`), weil der FIM-Client keinen Leerlauf-Timeout kennt.
