@@ -828,7 +828,7 @@ async function g21und22(cdp: Cdp, fake: FakeLlm): Promise<void> {
 /** Rund 150 Zeichen: bei Schrift 28 breiter als jede gemessene Zeile. Ohne Satzzeichen am Ende, sonst fragt die Kette nach Tab weiter. */
 const LANG = ["in den Park am Fluss, wo im Herbst die Blaetter auf dem ", "Wasser treiben und die Kinder bis zum Abend spielen, ", "und danach weiter bis zum alten Bahnhof"];
 interface Kasten { l: number; r: number; t: number; b: number }
-interface UmbruchLage { ghost: string | null; rects: Kasten[]; inhalt: Kasten; cursor: Kasten | null; head: number; ws: string }
+interface UmbruchLage { ghost: string | null; rects: Kasten[]; sichtbar: Kasten[]; inhalt: Kasten; cursor: Kasten | null; head: number; ws: string }
 /** Lage des Vorschlags: jedes Client-Rechteck, der Inhaltsbereich und die Cursorstelle (linke Seite, also vor dem Widget). */
 async function umbruchLage(cdp: Cdp): Promise<UmbruchLage> {
   return cdp.evaluate(`
@@ -836,7 +836,16 @@ async function umbruchLage(cdp: Cdp): Promise<UmbruchLage> {
     const k = (r) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom });
     const g = document.querySelector(".workspace-leaf.mod-active .ghostline-ghost");
     const c = cm.coordsAtPos(cm.state.selection.main.head, -1);
-    return { ghost: g ? g.textContent : null, rects: g ? [...g.getClientRects()].map(k) : [], inhalt: k(cm.contentDOM.getBoundingClientRect()),
+    // Nur Woerter: ein Leerzeichen am Umbruch haengt bei pre-wrap unsichtbar ueber den Rand hinaus.
+    const sichtbar = [];
+    if (g) {
+      const lauf = document.createTreeWalker(g, NodeFilter.SHOW_TEXT);
+      for (let n = lauf.nextNode(); n; n = lauf.nextNode()) for (const m of n.data.matchAll(/\\S+/g)) {
+        const range = document.createRange(); range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+        sichtbar.push(...[...range.getClientRects()].map(k));
+      }
+    }
+    return { ghost: g ? g.textContent : null, rects: g ? [...g.getClientRects()].map(k) : [], sichtbar, inhalt: k(cm.contentDOM.getBoundingClientRect()),
       cursor: c ? k(c) : null, head: cm.state.selection.main.head, ws: g ? getComputedStyle(g).whiteSpace : "" };
   `);
 }
@@ -848,7 +857,7 @@ function umbruchFehler(x: UmbruchLage): string[] {
   const erste = x.rects[0];
   if (x.ghost === null || !erste || !x.cursor) return ["kein Vorschlag oder keine Cursorstelle"];
   const hoehe = x.cursor.b - x.cursor.t;
-  const raus = x.rects.filter((r) => r.r > x.inhalt.r + 1 || r.l < x.inhalt.l - 1);
+  const raus = x.sichtbar.filter((r) => r.r > x.inhalt.r + 1 || r.l < x.inhalt.l - 1);
   if (raus.length) f.push(`${raus.length} Rechteck(e) ausserhalb von .cm-content`);
   if (zeilenZahl(x) < 2) f.push("nicht umgebrochen");
   if (Math.abs(erste.t - x.cursor.t) > hoehe / 2) f.push(`erste Zeile ${Math.round(erste.t - x.cursor.t)} px unter dem Cursor`);

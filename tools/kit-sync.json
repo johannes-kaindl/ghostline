@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.162.0"
+      "ref": "0.164.6"
     },
     "code-kit": {
-      "ref": "0.131.0"
+      "ref": "0.140.0"
     }
   },
   "targets": [
@@ -148,7 +148,10 @@
         "completion-client",
         "ghost-text",
         "shared-settings",
-        "external-settings"
+        "external-settings",
+        "safe-redirect-request",
+        "desktop-require",
+        "dropdown-measure"
       ],
       "rewrite": [
         [

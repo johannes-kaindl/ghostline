@@ -19,12 +19,17 @@
 
 /* ── SETTING_STATUS_CSS (src/vendor/kit-obsidian/setting-status.ts) ── */
 .okit-setting-status-host { flex-wrap: wrap; }
-.okit-setting-status-host > .setting-item-info { flex: 1 1 0; }
+.okit-setting-status-host > .setting-item-info { flex: 1 1 12em; }
+.okit-setting-status-host > .setting-item-control { flex: 0 1 auto; margin-inline-start: auto; }
 .okit-setting-status { flex: 1 1 100%; display: flex; flex-direction: column; gap: var(--size-4-1); margin-top: var(--size-4-1); }
 .okit-setting-status:empty { display: none; }
 .okit-setting-status .okit-status-label { overflow-wrap: anywhere; }
 
-/* Ghostline — GHOSTLINE_CSS aus der App (src/vendor/kit-app/ghostline/styles.ts), nicht hier ändern; nur Theme-Variablen (UI-STANDARD §3). */
+/* Ghostline — GHOSTLINE_CSS aus der App (src/vendor/kit-app/ghostline/styles.ts), nicht hier ändern; nur Theme-Variablen (UI-STANDARD §3). */.setting-item .dropdown.is-measuring {
+  left: -10000px;
+  top: 0;
+}
+
 .ghostline-ghost { color: var(--text-faint); pointer-events: none; white-space: pre-wrap; }
 .ghostline-status { display: inline-flex; align-items: center; gap: var(--size-4-1); cursor: pointer; }
 .ghostline-status-icon { display: inline-flex; }

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Gemma 4 on LM Studio returns a suggestion again: thinking is switched off in the form the server understands, so the answer is not used up by it.
+
 ## [0.9.0] — 2026-12-22
 
 ### Changed
