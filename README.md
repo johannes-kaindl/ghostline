@@ -4,7 +4,7 @@
 
 **Inline ghost-text completion for the current line, powered by a local LLM. Tab accepts.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/ghostline?label=release)](https://github.com/johannes-kaindl/ghostline/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.15.1%2B%20·%20desktop-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/ghostline/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/ghostline?label=release)](https://github.com/johannes-kaindl/ghostline/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.16.2%2B%20·%20desktop-7c3aed)
 
 <p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/ghostline/main/docs/images/hero-clip.webp" width="800" alt="The words “evening we” are typed in a note, the editor waits a moment, a grey ghost-text suggestion appears behind the cursor, and Tab turns it into text"><br><sub>The suggestion is the answer of a local model (qwen2.5-coder-7b). It appeared after 0.4 s; the clip holds that pause for 1.2 s so that you can follow it.</sub></p>
 
@@ -20,7 +20,7 @@ While you write, Ghostline waits for a short pause, asks a local model how the c
 
 ## Requirements
 
-- **Obsidian 1.15.1+, desktop only.** The endpoint keys live in Obsidian's keychain (`app.secretStorage`).
+- **Obsidian 1.16.2+, desktop only.** The endpoint keys live in Obsidian's keychain (`app.secretStorage`).
 - **The LLM Endpoint Manager plugin.** Ghostline has no endpoint list of its own: endpoints, API keys and the model list come from the manager, and keys are kept in the Obsidian keychain by the manager.
 - **A local LLM server** with a model loaded, for example LM Studio. New to local LLMs? The **[local LLM setup guide](https://jkaindl.de/uplink/llm-setup/)** walks you through server and model.
 
@@ -74,7 +74,7 @@ npm run build   # produces main.js
 
 ## Command line
 
-Ghostline adds commands to Obsidian's command line interface (switch it on in Obsidian's general settings; the interface exists since Obsidian 1.12.2, and Ghostline needs 1.15.1 anyway). They run as `obsidian <command>`, work against the running desktop app and answer in English. For a vault that is not the default one, put `vault=<name>` **in front of** the command, otherwise the answer is `Error: Command … not found`; behind the command `vault=` selects nothing and is refused. The exit code of the CLI is 0 for errors too: an error is a line `Error: …` on standard output, or `"ok":false` with `format=json`.
+Ghostline adds commands to Obsidian's command line interface (switch it on in Obsidian's general settings; the interface exists since Obsidian 1.12.2, and Ghostline needs 1.16.2 anyway). They run as `obsidian <command>`, work against the running desktop app and answer in English. For a vault that is not the default one, put `vault=<name>` **in front of** the command, otherwise the answer is `Error: Command … not found`; behind the command `vault=` selects nothing and is refused. The exit code of the CLI is 0 for errors too: an error is a line `Error: …` on standard output, or `"ok":false` with `format=json`.
 
 | Command | Parameters | What it does |
 |---|---|---|
