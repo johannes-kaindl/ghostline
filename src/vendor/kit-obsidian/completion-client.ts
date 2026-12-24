@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.162.0, src/obsidian/completion-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/obsidian/completion-client.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Schmaler Client für `/v1/completions` mit Roh-Prompt (FIM, Ghost-Text): Stream, Wiederholung ohne Stream nach `StreamNetworkError`, Fehler als Wert. Für Chat mit
  *  Nachrichten, Werkzeugen, Fristen und Schwärzung ist `chat-client` da.
  *

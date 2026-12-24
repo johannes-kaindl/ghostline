@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.162.0, src/pure/ghost-text.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/pure/ghost-text.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /**
  * ghost-text — Rechenregeln für Geistertext im Editor (Vorschlag hinter dem Cursor). Editor-Teil: `obsidian/ghost-text`.
  * Aus der App `ghostline`.

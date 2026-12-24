@@ -1,10 +1,10 @@
 {
   "source": "code-kit",
-  "version": "0.131.0",
-  "sha": "bd1495a",
+  "version": "0.140.0",
+  "sha": "7c12921",
   "vendored": "embed-prefix.ts, sse.ts, endpoint.ts, endpoint_config.ts, is-record.ts, error_body.ts, i18n.ts, settings.ts, reasoning.ts, sampling-profiles.ts, ignore.ts, timeout.ts, model-choice.ts, think-splitter.ts, endpoint_diagnostics.ts, model-list-cache.ts, backend-probe.ts, capabilities.ts, regexp-escape.ts, redact.ts, secrets.ts, embeddings-client.ts, model-context.ts, markdown-table.ts, anthropic-wire.ts, error-message.ts, debounce.ts, settings_schema.ts, num.ts, cli-contract.ts, text-clip.ts, split-list.ts, visible-line.ts, llm-answer.ts, clip-context.ts, code-spans.ts, completion-clean.ts, critic-markup.ts, critic-review.ts, filename-template.ts, fold-case.ts, frontmatter-field.ts, iso-date.ts, list-summary.ts, loopback.ts, machine-read.ts, string-list.ts, text-anchor.ts, validate-input.ts, word-diff.ts, race-abort.ts, clipboard.ts",
-  "obsidian_kit_version": "0.162.0",
-  "obsidian_kit_sha": "1446f57",
+  "obsidian_kit_version": "0.164.6",
+  "obsidian_kit_sha": "a7b590b",
   "obsidian_kit_vendored": "endpoint-source.ts, endpoint-secret-hook.ts, override-guard.ts, unknown-overrides.ts, ghost-text.ts, output-target.ts, shared-settings.ts, vault-path.ts, endpoint-origin.ts",
   "license": "AGPL-3.0-or-later"
 }

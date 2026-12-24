@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.162.0, src/apps/ghostline/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/ghostline/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von Ghostline (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile trägt das Kit (`helpSettingDefinitionFor`). */
 export const GHOSTLINE_STRINGS_EN: Record<string, string> = {
   "plugin.name": "Ghostline",
@@ -12,6 +12,7 @@ export const GHOSTLINE_STRINGS_EN: Record<string, string> = {
   "status.noEndpoint": "No endpoint selected — click to open settings",
   "status.chosenDisabled": "The chosen endpoint is switched off, nothing is sent — click to open settings",
   "status.chosenGone": "The chosen endpoint no longer exists, nothing is sent — click to open settings",
+  "status.keyBlocked": "The key is not sent: the endpoint address is plain http to another device, nothing is sent — click to open settings",
   "status.chosenNoKey": "The key of the chosen endpoint is missing, nothing is sent — click to open settings",
   "status.unreachable": "Endpoint not reachable: {0}",
   "status.empty": "Empty responses — is the model thinking?",
@@ -69,6 +70,7 @@ export const GHOSTLINE_STRINGS_DE: Record<string, string> = {
   "status.noEndpoint": "Kein Endpunkt gewählt — Klick öffnet die Einstellungen",
   "status.chosenDisabled": "Der gewählte Endpunkt ist abgeschaltet, es wird nichts gesendet — Klick öffnet die Einstellungen",
   "status.chosenGone": "Den gewählten Endpunkt gibt es nicht mehr, es wird nichts gesendet — Klick öffnet die Einstellungen",
+  "status.keyBlocked": "Der Schlüssel wird nicht gesendet: Die Adresse ist ungesichertes http zu einem anderen Gerät, es wird nichts gesendet — Klick öffnet die Einstellungen",
   "status.chosenNoKey": "Der Schlüssel des gewählten Endpunkts fehlt, es wird nichts gesendet — Klick öffnet die Einstellungen",
   "status.unreachable": "Endpunkt nicht erreichbar: {0}",
   "status.empty": "Leere Antworten — denkt das Modell?",
