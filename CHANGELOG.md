@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- An exclusion pattern with many stars no longer freezes the window.
+- A setting you change at the moment a settings file arrives from another device is no longer set back to its older value.
+
+### Security
+
+- More kinds of secrets are replaced by a marker before text is sent: `Authorization` headers with Basic or token, fields such as `api_key`, `x-api-key` and `client_secret`, passwords after `curl -u` and `--password`, in `<password>` elements, and JSON passwords with spaces. This works by pattern: a short value or one without a digit can still be missed.
+- The request that detects the kind of server no longer follows a redirect to another server. Before, the API key could be sent on to it.
+
 ## [0.9.1] — 2026-12-24
 
 ### Fixed
