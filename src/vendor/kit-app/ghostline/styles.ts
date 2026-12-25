@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.6, src/apps/ghostline/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.168.0, src/apps/ghostline/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { DROPDOWN_MEASURE_CSS } from "../../kit-obsidian/dropdown-measure";
 /** Eigene Regeln von Ghostline (nur Theme-Variablen, UI-STANDARD §3). Das Plugin kopiert den Text in seine `styles.css`, vor die Kit-Bausteine. */
 export const GHOSTLINE_CSS = DROPDOWN_MEASURE_CSS + `

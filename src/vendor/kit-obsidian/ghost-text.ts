@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.6, src/obsidian/ghost-text.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.168.0, src/obsidian/ghost-text.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /**
  * ghost-text — Geistertext im CM6-Editor: Zustandsfeld mit Widget am Cursor, Durchtippen, ganze oder wortweise Übernahme und die Tasten
  * dazu (Tab, Pfeil rechts, Escape). Wann ein Vorschlag entsteht und woher er kommt, bleibt beim Träger. Importiert `@codemirror/*`, steht

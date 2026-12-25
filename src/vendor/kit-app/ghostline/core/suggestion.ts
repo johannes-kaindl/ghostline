@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.6, src/apps/ghostline/core/suggestion.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.168.0, src/apps/ghostline/core/suggestion.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { nextWordLength, typeThrough } from "../../../kit/ghost-text";
 
 export type Phase = "idle" | "waiting" | "requesting" | "showing";

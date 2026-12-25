@@ -1,4 +1,4 @@
-// vendored from code-kit@0.140.0, src/ts/pure/completion-clean.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from code-kit@0.145.0, src/ts/pure/completion-clean.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // New in code-kit (Welle 48, E13): lifted from ghostline `core/postprocess.ts`, which cleans what a model answers as the CONTINUATION of a
 // note at the cursor, before that text is inserted. THE RESULT IS WRITTEN INTO A NOTE: a test holds a copy of the ghostline code against it.
 //

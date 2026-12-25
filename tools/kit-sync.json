@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.164.6"
+      "ref": "0.168.0"
     },
     "code-kit": {
-      "ref": "0.140.0"
+      "ref": "0.145.0"
     }
   },
   "targets": [
@@ -63,7 +63,8 @@
         "text-anchor",
         "validate-input",
         "word-diff",
-        "race-abort"
+        "race-abort",
+        "data-url"
       ]
     },
     {

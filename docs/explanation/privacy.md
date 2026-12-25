@@ -25,9 +25,11 @@ Before the window is cut, the text (and the title) is scanned and these parts ar
 
 - PEM private key blocks (`-----BEGIN ... PRIVATE KEY-----` up to the matching `END`) become `[redacted-private-key]`. A lone `BEGIN` or `END` line without its partner, as it can appear at the edge of the text that is examined, is also replaced together with everything on its side of the edge.
 - E-mail addresses become `[redacted-email]`.
-- `Bearer` followed by 16 or more token characters becomes `Bearer [redacted-token]`.
+- `Bearer` followed by 8 or more token characters becomes `Bearer [redacted-token]`.
 - Tokens that begin with `sk`, `rk`, `pk`, `ghp`, `gho`, `github_pat`, `xoxb` or `xoxp`, then `-` or `_`, then at least 12 letters, digits, `_` or `-`, become `[redacted-token]`.
-- AWS access key IDs (`AKIA` followed by 16 capital letters or digits) become `[redacted-token]`.
+- AWS access key IDs (`AKIA` followed by 16 capital letters or digits), keys of GitHub, GitLab, Google, Groq, Hugging Face and xAI, and JSON Web Tokens become `[redacted-token]`.
+- Credentials behind a label become `[redacted-token]`: `Authorization: Basic …`, `Authorization: token …`, `x-api-key`, `api_key` and `client_secret`.
+- Passwords become `[redacted-password]` in an address (`https://user:password@host`), behind a label such as `password:` or `pwd=`, in `curl -u user:password`, behind `--password`, and in JSON or XML password fields. A password made of letters only stays readable behind a label.
 
 ## Where it goes
 
@@ -45,7 +47,7 @@ These are limits of the protection, not bugs that are about to be fixed. Read th
 
 1. **A private key block larger than the context window.** Redaction runs before the window is cut, and it also removes a lone key half. But if the cursor sits inside a PEM block that is longer than the amount of text Ghostline examines, the `BEGIN` line is out of reach and the middle of the key is not recognisable as a key. That middle part goes out in clear text.
 2. **The lookback is bounded.** Ghostline examines at most the larger of three times the context length and 16384 characters before the cursor, plus a margin of 512 characters; after the cursor it examines the 200 characters plus the same margin. A secret that begins further back than that is not seen as a whole.
-3. **Only the listed patterns are detected.** Passwords, other token formats, IBANs, phone numbers, names and everything else are not recognised. Add notes that hold such data to the exclusion list.
+3. **Only the listed patterns are detected.** A password without such a label, other token formats, IBANs, phone numbers, names and everything else are not recognised. Add notes that hold such data to the exclusion list.
 
 ## Hotkeys on the accept commands
 
