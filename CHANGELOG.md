@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.2] — 2026-12-25
+
 ### Fixed
 
 - An exclusion pattern with many stars no longer freezes the window.

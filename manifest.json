@@ -1,7 +1,7 @@
 {
   "id": "ghostline",
   "name": "Ghostline",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "minAppVersion": "1.16.2",
   "description": "Inline ghost-text completion for the current line, powered by a local LLM. Tab accepts.",
   "author": "Johannes Kaindl",
