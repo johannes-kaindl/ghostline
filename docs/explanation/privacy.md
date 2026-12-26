@@ -24,12 +24,12 @@ Not part of a request:
 Before the window is cut, the text (and the title) is scanned and these parts are replaced by a marker:
 
 - PEM private key blocks (`-----BEGIN ... PRIVATE KEY-----` up to the matching `END`) become `[redacted-private-key]`. A lone `BEGIN` or `END` line without its partner, as it can appear at the edge of the text that is examined, is also replaced together with everything on its side of the edge.
-- E-mail addresses become `[redacted-email]`.
+- E-mail addresses become `[redacted-email]`, also with letters such as ä or é.
 - `Bearer` followed by 8 or more token characters becomes `Bearer [redacted-token]`.
 - Tokens that begin with `sk`, `rk`, `pk`, `ghp`, `gho`, `github_pat`, `xoxb` or `xoxp`, then `-` or `_`, then at least 12 letters, digits, `_` or `-`, become `[redacted-token]`.
 - AWS access key IDs (`AKIA` followed by 16 capital letters or digits), keys of GitHub, GitLab, Google, Groq, Hugging Face and xAI, and JSON Web Tokens become `[redacted-token]`.
 - Credentials behind a label become `[redacted-token]`: `Authorization: Basic …`, `Authorization: token …`, `x-api-key`, `api_key` and `client_secret`.
-- Passwords become `[redacted-password]` in an address (`https://user:password@host`), behind a label such as `password:` or `pwd=`, in `curl -u user:password`, behind `--password`, and in JSON or XML password fields. A password made of letters only stays readable behind a label.
+- Passwords become `[redacted-password]` in an address (`https://user:password@host`), behind a label such as `password:` or `pwd=`, in `curl -u user:password` (also `-U`, `--proxy-user` and over several lines), behind `--password`, and in JSON or XML password fields. A password made of letters only stays readable behind a label.
 
 ## Where it goes
 

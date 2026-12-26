@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- If the settings file (`data.json`) cannot be read, Ghostline does not start and leaves the file as it is. A notice names the file, and as soon as it can be read again, Ghostline starts by itself. If there is no good version, “Start over with default settings” keeps the damaged file under another name. Suggestions are then off until you turn them on again, because your endpoint and your excluded notes are no longer known.
+- An accepted suggestion stays plain text for other plugins too. In rare places the note carries an invisible character (U+2060). What was already in your note stays as it is.
+- A notice tells you when a setting could not be saved.
+- On a German interface, the reason why the endpoint is not reachable is in German too.
+
+### Security
+
+- More passwords and e-mail addresses are replaced by a marker before text is sent: further spellings of `curl` with a login, also for a proxy and over several lines, passwords in addresses whose user name is an e-mail address, and e-mail addresses with letters such as ä or é. This works by pattern, so some forms can still be missed.
+
 ## [0.9.2] — 2026-12-25
 
 ### Fixed
