@@ -4,12 +4,22 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- New setting “Context after the cursor”: how many characters of the note after the cursor go to the model (0 to 2000, 200 as before).
+
 ### Changed
 
 - If the settings file (`data.json`) cannot be read, Ghostline does not start and leaves the file as it is. A notice names the file, and as soon as it can be read again, Ghostline starts by itself. If there is no good version, “Start over with default settings” keeps the damaged file under another name. Suggestions are then off until you turn them on again, because your endpoint and your excluded notes are no longer known.
 - An accepted suggestion stays plain text for other plugins too. In rare places the note carries an invisible character (U+2060). What was already in your note stays as it is.
 - A notice tells you when a setting could not be saved.
 - On a German interface, the reason why the endpoint is not reachable is in German too.
+- The request settings are clearer: one field per value, each says what it does, empty fields that the server understands can be filled, and a locked field names the reason.
+- If the LLM Endpoint Manager has a profile for the model, its values are used for what you have not set in Ghostline.
+
+### Fixed
+
+- A suggestion no longer repeats text that already follows the cursor, also when little or none of that text is sent.
 
 ### Security
 
