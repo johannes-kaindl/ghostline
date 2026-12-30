@@ -12,7 +12,7 @@ Ghostline sends text from the note you are writing to one LLM endpoint. This pag
 
 - The title of the note.
 - The text before the cursor, at most "Context before the cursor" characters (default 1500, range 300 to 4000). The window starts at a paragraph boundary where possible, so the start of the prompt stays the same between two requests.
-- Up to 200 characters after the cursor.
+- The text after the cursor, at most "Context after the cursor" characters (default 200, range 0 to 2000). With 0, none of it is sent.
 - A short fixed instruction that asks the model to continue the text at the cursor.
 
 Not part of a request:
@@ -39,14 +39,14 @@ If the chosen endpoint is switched off or deleted in the manager, or its key is 
 
 ## What is never stored
 
-`data.json` of the plugin holds the settings (on or off, Tab behaviour, request path, pause, context length, exclusion patterns, the chosen endpoint ID and model name, the sampling choices). It never holds an endpoint URL, an API key or any text that a model produced. Unknown fields in the file are dropped when it is read. The keys themselves are managed by the LLM Endpoint Manager in the Obsidian keychain.
+`data.json` of the plugin holds the settings (on or off, Tab behaviour, request path, pause, context length before and after the cursor, exclusion patterns, the chosen endpoint ID and model name, the sampling choices). It never holds an endpoint URL, an API key or any text that a model produced. Unknown fields in the file are dropped when it is read. The keys themselves are managed by the LLM Endpoint Manager in the Obsidian keychain.
 
 ## Known limits
 
 These are limits of the protection, not bugs that are about to be fixed. Read them before you write secrets into notes.
 
 1. **A private key block larger than the context window.** Redaction runs before the window is cut, and it also removes a lone key half. But if the cursor sits inside a PEM block that is longer than the amount of text Ghostline examines, the `BEGIN` line is out of reach and the middle of the key is not recognisable as a key. That middle part goes out in clear text.
-2. **The lookback is bounded.** Ghostline examines at most the larger of three times the context length and 16384 characters before the cursor, plus a margin of 512 characters; after the cursor it examines the 200 characters plus the same margin. A secret that begins further back than that is not seen as a whole.
+2. **The lookback is bounded.** Ghostline examines at most the larger of three times the context length and 16384 characters before the cursor, plus a margin of 512 characters; after the cursor it examines the "Context after the cursor" length plus the same margin. A secret that begins further back than that is not seen as a whole.
 3. **Only the listed patterns are detected.** A password without such a label, other token formats, IBANs, phone numbers, names and everything else are not recognised. Add notes that hold such data to the exclusion list.
 
 ## Hotkeys on the accept commands

@@ -78,7 +78,7 @@ Ghostline meldet Befehle an der Kommandozeile von Obsidian an (in den allgemeine
 
 | Befehl | Parameter | Was er tut |
 |---|---|---|
-| `ghostline:status` | `format=json` | Liest: die Befehle und die Schalter (an oder aus, Tab-Taste, Anfrageweg, Pause, Kontextlänge, Zahl der Ausschlussmuster, Statusleiste, ob ein Endpunkt fest gewählt ist) und die Art des letzten Zustands. Nie den Statustext, die Muster, eine Adresse oder einen Schlüssel |
+| `ghostline:status` | `format=json` | Liest: die Befehle und die Schalter (an oder aus, Tab-Taste, Anfrageweg, Pause, Kontextlänge vor und nach dem Cursor, Zahl der Ausschlussmuster, Statusleiste, ob ein Endpunkt fest gewählt ist) und die Art des letzten Zustands. Nie den Statustext, die Muster, eine Adresse oder einen Schlüssel |
 | `ghostline:endpoint` | `format=json` | Liest: Id und Name des Endpunkts, Modell, Familie und Backend, die die nächste Anfrage nutzen würde |
 | `ghostline:toggle` | `state=on` oder `state=off` (ohne Angabe: umschalten), `dry-run`, `format=json` | Schaltet die Vorschläge ein oder aus und speichert die Einstellung |
 
@@ -128,15 +128,16 @@ $ obsidian ghostline:endpoint format=json
 | Request path | Automatisch | Automatisch, Chat oder FIM. |
 | Pause before a suggestion | 300 ms | 150 bis 1000 ms. |
 | Context before the cursor | 1500 Zeichen | 300 bis 4000 Zeichen. |
+| Context after the cursor | 200 Zeichen | 0 bis 2000 Zeichen der Notiz nach dem Cursor, damit ein Vorschlag zum Folgenden passt. Bei 0 wird nichts davon gesendet. |
 | Excluded notes | leer | Ein Muster pro Zeile. |
-| Request | aus der Kit-Tabelle, Modus „complete“ | Sampling-Werte und Denken, in den Einstellungen sichtbar. |
+| Request | aus der Kit-Tabelle, Modus „complete“ | Sampling-Werte und Denken, in den Einstellungen sichtbar. Hat der LLM Endpoint Manager ein Profil für das Modell, gelten dessen Sampling-Werte dort, wo du hier nichts gesetzt hast. |
 
 Die vollständige Liste mit festen Werten und Fehlerbehandlung steht in der [Einstellungs-Referenz](https://github.com/johannes-kaindl/ghostline/blob/main/docs/README.md#reference).
 
 ## How it works
 
 1. Nach jeder Änderung wartet Ghostline, bis die Pause abgelaufen ist; jeder weitere Tastendruck startet sie neu.
-2. Es schneidet den Kontext zu: den Text vor dem Cursor (bis zur gewählten Länge) und bis zu 200 Zeichen dahinter, ohne Frontmatter und Abfrageblöcke.
+2. Es schneidet den Kontext zu: den Text vor dem Cursor und den Text dahinter (jeweils bis zur dafür eingestellten Länge; 0 nach dem Cursor sendet nichts davon), ohne Frontmatter und Abfrageblöcke.
 3. Private Schlüssel, E-Mail-Adressen und gängige Token-Formate in diesem Text werden durch eine Markierung ersetzt.
 4. Es sendet eine Anfrage, als Chat oder als FIM, an den gewählten Endpunkt und das gewählte Modell. Die Antwort ist auf 40 Tokens begrenzt und endet am ersten Zeilenumbruch; nach 20 Sekunden wird die Anfrage aufgegeben.
 5. Die Antwort erscheint als Ghost-Text hinter dem Cursor. Tab, Pfeil rechts oder Escape beenden ihn; tippst du den vorgeschlagenen Text selbst, bleibt der Rest stehen, alles andere verwirft ihn.

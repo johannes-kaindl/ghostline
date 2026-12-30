@@ -1,5 +1,5 @@
 /**
- * GUI-Smoke — faehrt die Pruefpunkte G1-G24 aus docs/internal/SMOKE.md gegen ein LAUFENDES Obsidian
+ * GUI-Smoke — faehrt die Pruefpunkte G1-G26 aus docs/internal/SMOKE.md gegen ein LAUFENDES Obsidian
  * (CORE-TEST-02 b). Ein Fake-LLM-Server und ein Fake-Manager (llm-endpoint-manager, Plugin-API v1)
  * leben im Treiber: kein echtes Modell, keine echte URL, kein Schluessel.
  *
@@ -14,7 +14,7 @@
  * Besonderheiten dieses Treibers (aus dem früheren Rezept übernommen):
  *   Setup (`--setup`): Vault aus fixtures/vault/
  *
- * Bilanz in vier Zustaenden (CORE-TEST-19, `createBilanz`): Nenner ist `PUNKTE` (G1-G24); ein nie aufgezeichneter
+ * Bilanz in vier Zustaenden (CORE-TEST-19, `createBilanz`): Nenner ist `PUNKTE` (G1-G26); ein nie aufgezeichneter
  * Punkt zaehlt als „nichts gemessen". Exit 1 bei Rot oder nichts gemessen, 2 bei Abbruch.
  *
  * Der erste Lauf nach dem Anlegen eines Profils ist ein Aufwaermlauf und zaehlt nicht.
@@ -37,6 +37,7 @@ import { capture } from "../../../tools/obsidian-cdp/shot.js";
 import { startLlmStub, type StubAnfrage } from "../../../tools/obsidian-cdp/llm-stub.js";
 import { createBilanz, parseArgs, runDriver } from "../../../tools/obsidian-cdp/bilanz.js";
 import { ERROR_PAUSE_MS, normalizeSettings } from "../src/vendor/kit-app/ghostline/core/settings.js";
+import { CURSOR_MARK } from "../src/vendor/kit-app/ghostline/core/prompt.js";
 import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../../tools/obsidian-cdp/vault.js";
 
 const REPO_NAME = "ghostline";
@@ -45,7 +46,7 @@ const MANAGER_ID = "llm-endpoint-manager";
 const REPO_ROOT = cwd();
 const FIXTURE_DIR = join(REPO_ROOT, "fixtures/vault");
 const NOTES_DIR = join(FIXTURE_DIR, "notes");
-const NOTES = ["Schreiben.md", "Code.md", "Clippings/Fremd.md", "Aus.md", "An.md", "Liste.md", "Schluessel.md"] as const;
+const NOTES = ["Schreiben.md", "Code.md", "Clippings/Fremd.md", "Aus.md", "An.md", "Liste.md", "Schluessel.md", "Danach.md"] as const;
 const CHAT_MODEL = "smoke-chat";
 const FIM_MODEL = "qwen2.5-coder-smoke";
 // Gemma 4 (Welle 23): ein Chat-Modell und ein Modell, dessen Name zugleich die FIM-Schreibweise (qwen2.5-coder) und die Familie gemma4 traegt.
@@ -81,6 +82,8 @@ const PUNKTE = [
   "G22 Gemma 4 ohne Oeffner im FIM-Weg (/v1/completions): der Ghost zeigt nur die Antwort, nie das Denken",
   "G23 Langer Vorschlag bricht um",
   "G24 Ausgefallener gewaehlter Endpunkt: nichts wird gesendet",
+  "G25 Kontext nach dem Cursor: die Anfrage traegt genau so viel wie eingestellt",
+  "G26 Vorschlag wiederholt nichts, was hinter dem Cursor steht, auch bei Einstellung 0",
 ] as const;
 /** Zeitnotizen der Ghost-Wartefunktionen (Zeit bis zum ersten Vorschlag, Ankunft der Anfrage am Fake), die der naechste Pruefpunkt in seinen Detailtext uebernimmt. */
 let zeitNotizen: string[] = [];
@@ -262,10 +265,14 @@ function fixtureEinstellungen(): Record<string, unknown> {
   return JSON.parse(readFileSync(join(FIXTURE_DIR, "plugin-data.json"), "utf8")) as Record<string, unknown>;
 }
 async function setzeEinstellungenZurueck(cdp: Cdp): Promise<void> {
-  const f = fixtureEinstellungen();
+  // `contextAfterChars` (G25/G26) steht nicht im Fixture: auf die Vorgabe des Builds zurueck; kennt der Build das Feld nicht,
+  // faellt es weg (sonst truege data.json ein Fremdfeld und G16 waere rot).
+  const vorgaben = normalizeSettings({}) as unknown as Record<string, unknown>;
+  const f = { ...("contextAfterChars" in vorgaben ? { contextAfterChars: vorgaben["contextAfterChars"] } : {}), ...fixtureEinstellungen() };
   await cdp.evaluate(`
     const p = app.plugins.plugins[${q(PLUGIN_ID)}];
     Object.assign(p.settings, ${JSON.stringify(f)});
+    if (!(${JSON.stringify("contextAfterChars" in f)})) delete p.settings.contextAfterChars;
     await p.saveSettings();
     p.llm.invalidate();
     return { ok: true };
@@ -823,6 +830,84 @@ async function g21und22(cdp: Cdp, fake: FakeLlm): Promise<void> {
   await setPluginSetting(cdp, PLUGIN_ID, "choice", { endpointId: "smoke" });
 }
 
+// ───────────────────────── G25/G26: Kontext nach dem Cursor ─────────────────────────
+
+/** Was in der Anfrage hinter der Cursormarke steht (Chat-Weg, letzte Nutzernachricht); `null` = keine Marke, nichts zu messen. */
+function gesendetNachCursor(body: string): string | null {
+  try {
+    const m = (JSON.parse(body) as { messages?: { role?: string; content?: unknown }[] }).messages;
+    const u = m?.filter((x) => x.role === "user").at(-1)?.content;
+    if (typeof u !== "string") return null;
+    const i = u.indexOf(CURSOR_MARK);
+    return i < 0 ? null : u.slice(i + CURSOR_MARK.length);
+  } catch { return null; }
+}
+/** Gegenprobe im Treiber, vor jedem Lauf: die Auswertung unterscheidet „nichts hinter dem Cursor“, „etwas“ und „keine Marke“. */
+function selbsttestG25(): void {
+  const body = (content: string): string => JSON.stringify({ messages: [{ role: "system", content: CURSOR_MARK }, { role: "user", content }] });
+  const leer = gesendetNachCursor(body(`davor${CURSOR_MARK}`));
+  const voll = gesendetNachCursor(body(`davor${CURSOR_MARK}danach`));
+  const ohne = gesendetNachCursor(body("davor"));
+  const ok = leer === "" && voll === "danach" && ohne === null;
+  console.log(`Selbsttest G25: leer ${JSON.stringify(leer)}, mit Text ${JSON.stringify(voll)}, ohne Marke ${JSON.stringify(ohne)} → ${ok ? "Pruefung kann rot werden" : "PRUEFUNG TAUGT NICHT"}`);
+  if (!ok) throw new Error("Selbsttest G25 fehlgeschlagen: die Pruefung liest den Text hinter dem Cursor nicht richtig.");
+}
+
+interface NachCursorLauf { anfragen: number; pfad: string; gesendet: string | null; rest: string; ghost: string | null }
+/** Stellt `contextAfterChars` ein, tippt in `Danach.md` am Ende der dritten Zeile (dahinter stehen zwei Absaetze) und liest
+ *  Anfrage, Text hinter dem Cursor und Vorschlag. `antwort` fehlt: der Fake sendet STUECKE. */
+async function nachCursorLauf(cdp: Cdp, fake: FakeLlm, zeichen: number, antwort?: string[]): Promise<NachCursorLauf> {
+  await setPluginSetting(cdp, PLUGIN_ID, "contextAfterChars", zeichen);
+  await oeffne(cdp, "Danach.md", 2);
+  await warteRuhe(cdp, fake);
+  if (antwort) fake.setAntworten([antwort]);
+  try {
+    const n0 = fake.chat() + fake.comp();
+    const f0 = fake.fertig();
+    await typeText(cdp, " ");
+    const gh = await warteAufAntwort(cdp, fake, f0, 5000);
+    const rest = (await cdp.evaluate<{ r: string }>(`const s = app.workspace.activeEditor.editor.cm.state; return { r: s.doc.toString().slice(s.selection.main.head) };`)).r;
+    const a = fake.letzte();
+    const anfragen = fake.chat() + fake.comp() - n0;
+    return { anfragen, pfad: a?.path ?? "-", gesendet: anfragen && a ? gesendetNachCursor(a.body) : null, rest, ghost: gh };
+  } finally { fake.setAntworten([]); }
+}
+
+async function g25(cdp: Cdp, fake: FakeLlm): Promise<void> {
+  console.log("\nG25 · Kontext nach dem Cursor (Anfrage am Fake)");
+  const teile: string[] = [];
+  let ok = true;
+  try {
+    // 0 = nichts; 37 = weniger als die Vorgabe; 300 = mehr als die frueher fest verdrahteten 200.
+    for (const n of [0, 37, 300]) {
+      const l = await nachCursorLauf(cdp, fake, n);
+      if (l.rest.length <= 300) { unmeasured(punktName("G25"), `Fixture gedriftet: hinter dem Cursor stehen nur ${l.rest.length} Zeichen, noetig sind mehr als 300`); return; }
+      const passt = l.anfragen === 1 && l.pfad === "/v1/chat/completions" && l.gesendet === l.rest.slice(0, n);
+      ok = ok && passt;
+      teile.push(`eingestellt ${n}: ${l.anfragen} Anfrage(n) an ${l.pfad}, hinter dem Cursor gesendet ${l.gesendet === null ? "nicht lesbar" : `${l.gesendet.length} Zeichen`} (Notiz traegt ${l.rest.length})${passt ? "" : ` FALSCH, Anfang ${JSON.stringify((l.gesendet ?? "").slice(0, 30))}`}`);
+    }
+    record(punktName("G25"), ok, teile.join(" | "));
+  } finally { await setzeEinstellungenZurueck(cdp); }
+}
+
+async function g26(cdp: Cdp, fake: FakeLlm): Promise<void> {
+  console.log("\nG26 · Vorschlag wiederholt nichts hinter dem Cursor (Einstellung 0)");
+  // Die Zeile, die in der Notiz hinter dem Cursor folgt. Lang gewaehlt: mit 200 gesendeten Zeichen ist ihre Wiederholung nicht erkennbar.
+  const folge = original("Danach.md").split("\n")[4] ?? "";
+  if (folge.length <= 250) { unmeasured(punktName("G26"), `Fixture gedriftet: die Folgezeile hat nur ${folge.length} Zeichen, noetig sind mehr als 250`); return; }
+  const teile: string[] = [];
+  let ok = true;
+  try {
+    for (const [fall, wiederholung] of [["kurzer Anfang der Folgezeile", folge.split(" ").slice(0, 5).join(" ")], ["ganze Folgezeile", folge]] as const) {
+      const l = await nachCursorLauf(cdp, fake, 0, ["in ", "den ", "Park ", ...(wiederholung.match(/\S+\s*/g) ?? [])]);
+      const passt = l.anfragen === 1 && l.gesendet === "" && l.ghost === "in den Park";
+      ok = ok && passt;
+      teile.push(`${fall} (${wiederholung.length} Zeichen): Ghost ${l.ghost === null ? "keiner" : `${l.ghost.length} Zeichen ${JSON.stringify(l.ghost.slice(0, 40))}`} (erwartet "in den Park"), hinter dem Cursor gesendet ${l.gesendet === null ? "nicht lesbar" : `${l.gesendet.length} Zeichen`} (erwartet 0)`);
+    }
+    record(punktName("G26"), ok, teile.join(" | "));
+  } finally { await setzeEinstellungenZurueck(cdp); }
+}
+
 // ───────────────────────── G23: Umbruch ─────────────────────────
 
 /** Rund 150 Zeichen: bei Schrift 28 breiter als jede gemessene Zeile. Ohne Satzzeichen am Ende, sonst fragt die Kette nach Tab weiter. */
@@ -1122,6 +1207,7 @@ async function main(): Promise<void> {
   try {
     selbsttestG15();
     selbsttestG16();
+    selbsttestG25();
     fake = await startFakeLlm();
     const f = fake;
     console.log(`Fake-LLM: ${f.url}`);
@@ -1168,6 +1254,8 @@ async function main(): Promise<void> {
     await gruppe(["G15"], async () => { await g15(c, f); await spur("G15"); });
     await gruppe(["G17"], async () => { await g17(c, f); await spur("G17"); });
     await gruppe(["G18"], async () => { await g18(c, f); await spur("G18"); });
+    await gruppe(["G25"], async () => { await g25(c, f); await spur("G25"); });
+    await gruppe(["G26"], async () => { await g26(c, f); await spur("G26"); });
     await gruppe(["G21", "G22"], async () => { await g21und22(c, f); await spur("G21/22"); });
     await gruppe(["G23"], async () => { await g23(c, f, args.value("bilder")); await spur("G23"); });
     await gruppe(["G24"], async () => { await g24(c, f, args.value("bilder")); await spur("G24"); });

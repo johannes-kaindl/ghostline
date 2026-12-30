@@ -26,10 +26,11 @@ Settings, with the groups as they appear in Settings → Ghostline and their def
 | Behavior | Request path | Automatic | automatic, chat, FIM |
 | Behavior | Pause before a suggestion | 300 ms | 150 to 1000 ms |
 | Behavior | Context before the cursor | 1500 characters | 300 to 4000 characters |
+| Behavior | Context after the cursor | 200 characters | 0 to 2000 characters; 0 sends none |
 | Exclusions | Excluded notes | empty | one pattern per line |
-| Request | Sampling values and thinking | from the kit table, mode "complete" | see the section in the settings |
+| Request | Sampling values and thinking | from the kit table, mode "complete" | see the section in the settings; a model profile of the LLM Endpoint Manager supplies the sampling values you have not set |
 
-Fixed values: the text after the cursor is capped at 200 characters, a suggestion asks for at most 40 tokens and ends at the first line break, and a request is given up after 20 seconds.
+Fixed values: a suggestion asks for at most 40 tokens and ends at the first line break, and a request is given up after 20 seconds.
 
 Error handling: after an error (endpoint not reachable, timeout, context too long, token budget used up) Ghostline makes no automatic request for 10 seconds; "Suggest now" still works during the pause. After three empty answers in a row the status bar shows a warning ("Empty responses — is the model thinking?").
 
@@ -46,7 +47,7 @@ Each entry starts with what you see, then the cause and what to do.
 - **Status bar: "Endpoint not reachable: …".** The server is not running or the address is wrong. Start the server and check the endpoint in the LLM Endpoint Manager. After an error Ghostline makes no automatic request for 10 seconds; "Suggest now" still works.
 - **Status bar: "Request timed out".** The model did not answer within 20 seconds. Load a smaller or faster model, or one that does not think.
 - **Status bar: "Empty responses — is the model thinking?" or "This model always thinks".** The model spends its answer on reasoning and returns no text. Choose a model without thinking, or check the thinking level in the Request section of the settings.
-- **Status bar: "Context too long for the model — lower the context length in the settings".** Lower "Context before the cursor" in the settings.
+- **Status bar: "Context too long for the model — lower the context length in the settings".** Lower "Context before the cursor" or "Context after the cursor" in the settings.
 - **A hotkey does nothing else any more.** A hotkey assigned to an accept command is swallowed even when no suggestion is visible, see [the note on hotkeys](explanation/privacy.md#hotkeys-on-the-accept-commands). Use Tab, Right arrow and Escape instead.
 
 ## Getting help

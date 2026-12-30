@@ -78,7 +78,7 @@ Ghostline adds commands to Obsidian's command line interface (switch it on in Ob
 
 | Command | Parameters | What it does |
 |---|---|---|
-| `ghostline:status` | `format=json` | Reads: the commands and the switches (on or off, Tab key, request path, pause, context length, number of exclusion patterns, status bar, whether an endpoint is pinned) and the kind of the last status. Never the status text, the patterns, an address or a key |
+| `ghostline:status` | `format=json` | Reads: the commands and the switches (on or off, Tab key, request path, pause, context length before and after the cursor, number of exclusion patterns, status bar, whether an endpoint is pinned) and the kind of the last status. Never the status text, the patterns, an address or a key |
 | `ghostline:endpoint` | `format=json` | Reads: endpoint id and name, model, family and backend the next request would use |
 | `ghostline:toggle` | `state=on` or `state=off` (without it: flip), `dry-run`, `format=json` | Turns suggestions on or off and saves that setting |
 
@@ -128,15 +128,16 @@ $ obsidian ghostline:endpoint format=json
 | Request path | Automatic | Automatic, chat or FIM. |
 | Pause before a suggestion | 300 ms | 150 to 1000 ms. |
 | Context before the cursor | 1500 characters | 300 to 4000 characters. |
+| Context after the cursor | 200 characters | 0 to 2000 characters of the note after the cursor, so a suggestion fits what follows. 0 sends none. |
 | Excluded notes | empty | One pattern per line. |
-| Request | from the kit table, mode "complete" | Sampling values and thinking, shown in the settings. |
+| Request | from the kit table, mode "complete" | Sampling values and thinking, shown in the settings. If the LLM Endpoint Manager has a profile for the model, its sampling values apply where you have set nothing here. |
 
 The full list with fixed values and error handling is in the [settings reference](https://github.com/johannes-kaindl/ghostline/blob/main/docs/README.md#reference).
 
 ## How it works
 
 1. After each edit Ghostline waits for the pause to run out; any further keystroke starts it again.
-2. It cuts the context: the text before the cursor (up to the chosen length) and up to 200 characters after it, without frontmatter and query blocks.
+2. It cuts the context: the text before the cursor and the text after it (each up to the length set for it; 0 after the cursor sends none), without frontmatter and query blocks.
 3. Private keys, e-mail addresses and common token formats in that text are replaced by a marker.
 4. It sends one request, as chat or as FIM, to the endpoint and model you chose. The answer is limited to 40 tokens and ends at the first line break; a request is given up after 20 seconds.
 5. The answer is shown as ghost text behind the cursor. Tab, Right arrow or Escape end it; typing the suggested text keeps it, anything else drops it.
