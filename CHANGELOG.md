@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-30
+
 ### Added
 
 - New setting “Context after the cursor”: how many characters of the note after the cursor go to the model (0 to 2000, 200 as before).
