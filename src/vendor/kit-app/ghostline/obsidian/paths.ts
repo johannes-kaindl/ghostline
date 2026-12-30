@@ -1,7 +1,7 @@
-// vendored from obsidian-kit@0.168.0, src/apps/ghostline/obsidian/paths.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.173.0, src/apps/ghostline/obsidian/paths.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { ChatTiming } from "../../../kit-obsidian/chat-client";
 import type { EndpointConfig } from "../../../kit/endpoint_config";
-import { resolveRequestParams, type BackendId, type FamilyId, type RequestSettings, type ResponseFacts } from "../../../kit/sampling-profiles";
+import { resolveRequestParams, type BackendId, type FamilyId, type ModelProfile, type RequestSettings, type ResponseFacts } from "../../../kit/sampling-profiles";
 import type { CompletionContext } from "../core/context";
 import type { FimTemplate } from "../core/fim-templates";
 import { buildFimPrompt } from "../core/prompt";
@@ -23,11 +23,12 @@ export type PathResult =
 export interface CompletionPath { readonly kind: "chat" | "fim"; request(r: PathRequest): Promise<PathResult> }
 
 /** Anfrage-Parameter aus der Kit-Tabelle, Modus `complete`; kein fester Temperaturwert im Plugin. */
-export function completeParams(input: { family: FamilyId | null; backend: BackendId; request: RequestSettings }): { params: Record<string, number | string>; offNotPossible: boolean } {
+export function completeParams(input: { family: FamilyId | null; backend: BackendId; request: RequestSettings; profile?: ModelProfile }): { params: Record<string, number | string>; offNotPossible: boolean } {
   const fam = input.family ?? "unknown";
   const thinking = input.request.thinking.complete ?? "off";
   const overrides = input.request.overrides.complete?.[fam];
-  const r = resolveRequestParams({ family: input.family, mode: "complete", backend: input.backend, thinking, maxTokens: MAX_TOKENS, ...(overrides ? { overrides } : {}) });
+  // Aus dem Profil des Modells gelten hier die Sampling-Werte; Denkstufe und Antwortlänge gelten beim Vervollständigen nicht (code-kit).
+  const r = resolveRequestParams({ family: input.family, mode: "complete", backend: input.backend, thinking, maxTokens: MAX_TOKENS, ...(overrides ? { overrides } : {}), ...(input.profile ? { profile: input.profile } : {}) });
   return { params: r.params, offNotPossible: r.explain.some((e) => e.note === "off-not-possible") };
 }
 

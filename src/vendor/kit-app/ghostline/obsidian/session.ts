@@ -1,24 +1,26 @@
-// vendored from obsidian-kit@0.168.0, src/apps/ghostline/obsidian/session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.173.0, src/apps/ghostline/obsidian/session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { ViewPlugin, type EditorView, type PluginValue, type ViewUpdate } from "@codemirror/view";
 import type { ClockPort } from "../../../kit-obsidian/clock";
 import type { EndpointConfig } from "../../../kit/endpoint_config";
 import type { SourceReason } from "../../../kit/endpoint-source";
-import type { BackendId, FamilyId, ResponseFacts } from "../../../kit/sampling-profiles";
-import { t } from "../../../kit/i18n";
+import { quietMarkdown } from "../../../kit/quiet-code";
+import type { BackendId, FamilyId, ResponseFacts, ModelProfile } from "../../../kit/sampling-profiles";
+import { transportErrorSentence } from "../../../kit-obsidian/transport-error-texts";
+import { getLang, t } from "../../../kit/i18n";
 import { errorMessage } from "../../../kit/error-message";
 import { blockKindAt } from "../core/context-type";
 import { buildContext } from "../core/context";
 import { choosePath } from "../core/path-choice";
 import { cleanCompletion } from "../../../kit/completion-clean";
 import { CURSOR_MARK } from "../core/prompt";
-import { AFTER_CHARS, EMPTY_WARN_AFTER, ERROR_PAUSE_MS, REQUEST_DEADLINE_MS, type GhostlineSettings } from "../core/settings";
+import { EMPTY_WARN_AFTER, ERROR_PAUSE_MS, REQUEST_DEADLINE_MS, type GhostlineSettings } from "../core/settings";
 import { INITIAL, step, visible, type Effect, type SuggestionEvent, type SuggestionState } from "../core/suggestion";
 import { shouldTrigger } from "../core/trigger";
 import type { FimTemplate } from "../core/fim-templates";
 import { acceptSpec, ghostField, ghostOwn, setGhost } from "./ghost";
 import { STOP, completeParams, type CompletionPath } from "./paths";
 
-export interface Target { endpoint: EndpointConfig; model: string; family: FamilyId | null; backend: BackendId }
+export interface Target { endpoint: EndpointConfig; model: string; family: FamilyId | null; backend: BackendId; profile?: ModelProfile }
 export interface StatusSink { checking(): void; ok(lastFirstWordMs?: number): void; error(reason: string): void; warning(reason: string): void; noEndpoint(reason?: SourceReason): void;
   /** Setzt „checking“ zurück, wenn eine Anfrage abgebrochen wurde und kein Ergebnis folgt. */
   idle(): void }
@@ -188,9 +190,12 @@ export class GhostSession implements PluginValue {
       if (stale()) return;
       if (!target) { this.result(); this.deps.status.noEndpoint(reason); this.dispatch({ type: "request-failed", requestId }); return; }
       const info = this.deps.fileInfo(this.view);
-      const ctx = buildContext({ title: info?.title ?? "", docText: this.view.state.doc.toString(), cursor, maxBefore: s.contextChars, maxAfter: AFTER_CHARS });
+      const ctx = buildContext({ title: info?.title ?? "", docText: this.view.state.doc.toString(), cursor, maxBefore: s.contextChars, maxAfter: s.contextAfterChars });
+      // Der Vorschlag ist, was eingefügt wird: Er bleibt in der Notiz Text, auch zusammen mit dem, was um die Schreibmarke steht.
+      const doc = this.view.state.doc.toString(), around = { before: doc.slice(0, cursor), after: doc.slice(cursor) };
+      const asText = (text: string): string => quietMarkdown(text, { around });
       const choice = choosePath(s.requestPath, target.model);
-      const { params, offNotPossible } = completeParams({ family: target.family, backend: target.backend, request: s.request });
+      const { params, offNotPossible } = completeParams({ family: target.family, backend: target.backend, request: s.request, ...(target.profile ? { profile: target.profile } : {}) });
       const stop = choice.kind === "fim" && choice.template ? [...STOP, ...choice.template.stop] : [...STOP];
       this.deps.onRequest({ ...params, stop }, choice.kind);
       const mine = new AbortController();
@@ -204,7 +209,7 @@ export class GhostSession implements PluginValue {
         ctx, endpoint: target.endpoint, model: target.model, params, signal: mine.signal, family: target.family,
         onText: (raw) => {
           if (mine.signal.aborted || stale()) return;
-          this.dispatch({ type: "text", requestId, text: cleanCompletion(raw, ctx.before, ctx.after, false, { cursorMark: CURSOR_MARK }) });
+          this.dispatch({ type: "text", requestId, text: asText(cleanCompletion(raw, ctx.before, around.after, false, { cursorMark: CURSOR_MARK })) });
           this.paint(requestId);
         },
       });
@@ -215,10 +220,10 @@ export class GhostSession implements PluginValue {
         if (kind === "aborted") return;
         this.fail(requestId, kind === "overflow" ? { warn: t("status.overflow") }
           : kind === "truncated" ? { warn: t("status.truncated") }
-          : { error: kind === "timeout" ? t("status.timeout") : t("status.unreachable", res.ok ? "" : res.detail) });
+          : { error: kind === "timeout" ? t("status.timeout") : t("status.unreachable", res.ok ? "" : transportErrorSentence(res.detail, getLang()) ?? res.detail) });
         return;
       }
-      const text = cleanCompletion(res.raw, ctx.before, ctx.after, true, { cursorMark: CURSOR_MARK });
+      const text = asText(cleanCompletion(res.raw, ctx.before, around.after, true, { cursorMark: CURSOR_MARK }));
       this.deps.health.empty = res.raw.trim() === "" ? this.deps.health.empty + 1 : 0;
       const firstMs = res.timing.firstChunkAt !== undefined ? res.timing.firstChunkAt - res.timing.startedAt : undefined;
       this.result();

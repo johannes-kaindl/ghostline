@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.168.0"
+      "ref": "0.173.0"
     },
     "code-kit": {
-      "ref": "0.145.0"
+      "ref": "0.152.0"
     }
   },
   "targets": [
@@ -64,7 +64,13 @@
         "validate-input",
         "word-diff",
         "race-abort",
-        "data-url"
+        "data-url",
+        "model-profiles",
+        "quiet-text",
+        "read-value",
+        "sha256",
+        "decode-entities",
+        "fences"
       ]
     },
     {
@@ -88,7 +94,8 @@
         "output-target",
         "shared-settings",
         "vault-path",
-        "endpoint-origin"
+        "endpoint-origin",
+        "quiet-code"
       ],
       "rewrite": [
         [
@@ -152,7 +159,12 @@
         "external-settings",
         "safe-redirect-request",
         "desktop-require",
-        "dropdown-measure"
+        "dropdown-measure",
+        "device-store",
+        "key-servers",
+        "plugin-dir",
+        "settings-file-notices",
+        "transport-error-texts"
       ],
       "rewrite": [
         [

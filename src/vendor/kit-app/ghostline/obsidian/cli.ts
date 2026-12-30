@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.168.0, src/apps/ghostline/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.173.0, src/apps/ghostline/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Die Befehle von Ghostline am Obsidian-CLI (Vertrag: code-kit `cli-contract`, Anmeldung: obsidian-kit `cli-actions`). Jede Aktion übersetzt nur: Der
  *  Schalter läuft über `setEnabled` wie Befehl, Statusleiste und Einstellungen, die Auflösung ist dieselbe wie vor jeder Anfrage. Die Texte sind Englisch
  *  und laufen nicht über die Sprachtexte des Plugins. Was am Vorschlag selbst hängt (annehmen, verwerfen, jetzt vorschlagen), braucht Editor und Cursor und
@@ -115,6 +115,7 @@ export function ghostlineCliState(host: GhostlineController): Record<string, unk
     request_path: s.requestPath,
     delay_ms: s.delayMs,
     context_chars: s.contextChars,
+    context_after_chars: s.contextAfterChars,
     exclude_patterns: parsePatterns(s.excludePatterns).rules.length,
     status_bar: s.showStatusBar,
     endpoint_pinned: s.choice.endpointId !== undefined,

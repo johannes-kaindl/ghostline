@@ -1,7 +1,7 @@
-// vendored from obsidian-kit@0.168.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.173.0, src/apps/ghostline/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Einstellungen der Vorschläge. Die Seite baut die Kit-Übersicht (`settings-overview`) aus Bereichen: Fachbereiche „Vorschläge“ und „Ausschlüsse“, dann fest Darstellung (Statusleiste) und Verbindung (Endpunkt und
-// Modell, Anfrageweg). Acht Zeilen: eine Seite mit Abschnitten, keine Unterseiten. K1: die Ausschlussliste ist die Kit-Zeilenliste (ein Muster je Zeile, Hinweis je ungültiger Zeile); K5: Pause und Kontext sind
-// native Zahlenfelder mit Grenzen und Vorgabe (außerhalb der Grenzen speichert Obsidian nichts).
+// Modell, Anfrageweg). Neun Zeilen: eine Seite mit Abschnitten, keine Unterseiten. K1: die Ausschlussliste ist die Kit-Zeilenliste (ein Muster je Zeile, Hinweis je ungültiger Zeile); K5: Pause und Kontext sind
+// native Zahlenfelder (auch der Kontext nach dem Cursor) mit Grenzen und Vorgabe (außerhalb der Grenzen speichert Obsidian nichts).
 import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
 import { getLang, t } from "../../../kit/i18n";
 import { clampInt, parseNumeric } from "../../../kit/num";
@@ -11,10 +11,10 @@ import { lineListSettingDefinition } from "../../../kit-obsidian/line-list-setti
 import { installSettingsOverviewRefresh, settingsOverviewDefinitions, type SettingsArea } from "../../../kit-obsidian/settings-overview";
 import { settingBodyHost } from "../../../kit-obsidian/setting-body-host";
 import type { GhostlineController } from "./controller";
-import { CONTEXT_MAX, CONTEXT_MIN, DEFAULT_SETTINGS, DELAY_MAX, DELAY_MIN, type RequestPathSetting, type TabAction } from "../core/settings";
+import { CONTEXT_AFTER_MAX, CONTEXT_AFTER_MIN, CONTEXT_MAX, CONTEXT_MIN, DEFAULT_SETTINGS, DELAY_MAX, DELAY_MIN, type RequestPathSetting, type TabAction } from "../core/settings";
 
-/** Die zwei Zahlenfelder, die der Tab im Feld hält (Pause vor einem Vorschlag, Kontext vor dem Cursor). */
-const NUMBER_KEYS = { delayMs: [DELAY_MIN, DELAY_MAX], contextChars: [CONTEXT_MIN, CONTEXT_MAX] } as const;
+/** Die Zahlenfelder, die der Tab im Feld hält (Pause vor einem Vorschlag, Kontext vor und nach dem Cursor). */
+const NUMBER_KEYS = { delayMs: [DELAY_MIN, DELAY_MAX], contextChars: [CONTEXT_MIN, CONTEXT_MAX], contextAfterChars: [CONTEXT_AFTER_MIN, CONTEXT_AFTER_MAX] } as const;
 type NumberKey = keyof typeof NUMBER_KEYS;
 const isNumberKey = (key: string): key is NumberKey => key in NUMBER_KEYS;
 
@@ -41,6 +41,7 @@ export class GhostlineSettingTab extends PluginSettingTab {
           { name: t("set.tab"), desc: t("set.tabDesc"), render: (s) => { this.renderDropdown<TabAction>(s, ["accept-all", "accept-word", "none"], "set.tab", () => this.ctl.settings.tabAction, (v) => { this.ctl.settings.tabAction = v; }); } },
           { name: t("set.delay"), desc: t("set.delayDesc", String(DELAY_MIN), String(DELAY_MAX)), control: { type: "number", key: "delayMs", min: DELAY_MIN, max: DELAY_MAX, step: 1, defaultValue: DEFAULT_SETTINGS.delayMs } },
           { name: t("set.context"), desc: t("set.contextDesc", String(CONTEXT_MIN), String(CONTEXT_MAX)), control: { type: "number", key: "contextChars", min: CONTEXT_MIN, max: CONTEXT_MAX, step: 1, defaultValue: DEFAULT_SETTINGS.contextChars } },
+          { name: t("set.contextAfter"), desc: t("set.contextAfterDesc", String(CONTEXT_AFTER_MIN), String(CONTEXT_AFTER_MAX)), control: { type: "number", key: "contextAfterChars", min: CONTEXT_AFTER_MIN, max: CONTEXT_AFTER_MAX, step: 1, defaultValue: DEFAULT_SETTINGS.contextAfterChars } },
         ],
       },
       {

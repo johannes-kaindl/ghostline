@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.168.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.173.0, src/apps/ghostline/obsidian/controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { MarkdownView, editorInfoField, type App, type Editor, type Plugin } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { getLang, t } from "../../../kit/i18n";
@@ -22,6 +22,7 @@ import { ghostViewPlugin, sessionOf, type SessionDeps, type Target } from "./ses
 import { StatusItem, type StatusState } from "./status-item";
 import { applyStatus, noEndpointPatch } from "./status-model";
 import { refreshSettingsTab } from "../../../kit-obsidian/settings_walker";
+import { startedOver } from "../../../kit-obsidian/external-settings";
 import { GhostlineSettingTab } from "./settings-tab";
 
 function viewOf(editor: Editor): EditorView | null {
@@ -50,6 +51,11 @@ export class GhostlineController {
 
   async start(): Promise<void> {
     this.settings = normalizeSettings(await this.plugin.loadData());
+    // Endpunkt und ausgeschlossene Notizen sind verloren: mit den Vorgaben ginge beim Tippen Text an den automatisch gewählten Endpunkt.
+    if (startedOver(this.plugin)) {
+      this.settings = { ...this.settings, enabled: false };
+      await this.plugin.saveData(this.settings);
+    }
     this.statusState.enabled = this.settings.enabled;
     this.exclusions.invalidate();
 
@@ -184,7 +190,9 @@ export class GhostlineController {
   async resolution(): Promise<{ target: Target | null; source: EndpointSourceResult | null }> {
     try {
       const r = await this.llm.resolve();
-      const target = r.config && r.sentModel ? { endpoint: r.config, model: r.sentModel, family: r.family, backend: r.backend } : null;
+      // Das Profil liest `source()` frisch beim Manager; die gemerkte Auflösung trüge den Stand von damals.
+      const profile = this.llm.source().profile;
+      const target = r.config && r.sentModel ? { endpoint: r.config, model: r.sentModel, family: r.family, backend: r.backend, ...(profile ? { profile } : {}) } : null;
       return { target, source: r };
     } catch { return { target: null, source: null }; }
   }

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.168.0, src/apps/ghostline/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.173.0, src/apps/ghostline/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von Ghostline (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile trägt das Kit (`helpSettingDefinitionFor`). */
 export const GHOSTLINE_STRINGS_EN: Record<string, string> = {
   "plugin.name": "Ghostline",
@@ -47,6 +47,8 @@ export const GHOSTLINE_STRINGS_EN: Record<string, string> = {
   "set.delayDesc": "Milliseconds without typing before Ghostline asks the model ({0}–{1}).",
   "set.context": "Context before the cursor",
   "set.contextDesc": "Characters of the note before the cursor that go to the model ({0}–{1}). Fewer is faster.",
+  "set.contextAfter": "Context after the cursor",
+  "set.contextAfterDesc": "Characters of the note after the cursor that go to the model, so a suggestion fits what follows ({0}–{1}). 0 sends none.",
   "set.exclude": "Excluded notes",
   "set.excludeDesc": "One pattern per line, written like .gitignore. Example: Clippings/ excludes that folder. To allow only one folder: * then !Notes/** on the next line. A note with ghostline: false in its properties is always excluded.",
   "set.excludeInvalid": "Ignored: not a valid pattern",
@@ -105,6 +107,8 @@ export const GHOSTLINE_STRINGS_DE: Record<string, string> = {
   "set.delayDesc": "Millisekunden ohne Tippen, bevor Ghostline das Modell fragt ({0}–{1}).",
   "set.context": "Kontext vor dem Cursor",
   "set.contextDesc": "Zeichen der Notiz vor dem Cursor, die an das Modell gehen ({0}–{1}). Weniger ist schneller.",
+  "set.contextAfter": "Kontext nach dem Cursor",
+  "set.contextAfterDesc": "Zeichen der Notiz nach dem Cursor, die an das Modell gehen, damit ein Vorschlag zum Folgenden passt ({0}–{1}). Bei 0 wird nichts davon gesendet.",
   "set.exclude": "Ausgeschlossene Notizen",
   "set.excludeDesc": "Ein Muster pro Zeile, geschrieben wie .gitignore. Beispiel: Clippings/ schließt diesen Ordner aus. Nur einen Ordner erlauben: * und in der nächsten Zeile !Notes/**. Eine Notiz mit ghostline: false in den Eigenschaften ist immer ausgeschlossen.",
   "set.excludeInvalid": "Wird ignoriert: kein gültiges Muster",
@@ -117,3 +121,9 @@ export const GHOSTLINE_STRINGS_DE: Record<string, string> = {
 };
 
 export const GHOSTLINE_STRINGS = { en: GHOSTLINE_STRINGS_EN, de: GHOSTLINE_STRINGS_DE };
+
+/** Was ein Neubeginn mit Standardwerten kostet (Kit `external-settings`, `startOver`). */
+export const START_OVER = {
+  en: "Ghostline then suggests nothing and sends nothing until you turn suggestions on again. Choose your endpoint and add your excluded notes again before that.",
+  de: "Danach schlägt Ghostline nichts vor und sendet nichts, bis du die Vorschläge wieder einschaltest. Wähl vorher deinen Endpunkt und trag ausgeschlossene Notizen neu ein.",
+};
